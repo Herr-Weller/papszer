@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ringneck Pontvezető</title>
+
+  <!-- PWA & Android Chrome kezdőképernyő meta beállítások -->
+  <meta name="theme-color" content="#064E3B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ringneck Pontok">
+
+  <!-- Betűtípus: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F8FAF7',
+            ringneck: {
+              light: '#10B981',
+              DEFAULT: '#059669',
+              dark: '#064E3B',
+              beak: '#E11D48',
+              beakLight: '#F43F5E',
+              collar: '#F472B6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js a reszponzív grafikonokhoz -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Alap mobil élmény és finomhangolás */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F8FAF7;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Egyedi csúszka (Range Input) a tanuláshoz */
+    input[type="range"].ringneck-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #D1FAE5;
+      outline: none;
+    }
+    input[type="range"].ringneck-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #059669;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].ringneck-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      background: #064E3B;
+    }
+    input[type="range"].ringneck-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #059669;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.35);
+      cursor: pointer;
+    }
+
+    /* Finom animációk */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Biztonságos alsó margó iOS / Android gesztussávhoz */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-cream text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Fő mobil keret (desktopon is elegáns app nézet, mobilon teljes szélesség) -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col relative bg-cream sm:shadow-2xl sm:border-x sm:border-emerald-900/10">
+
+    <!-- ========================================================= -->
+    <!-- FEJLÉC & ÉLŐ ÖSSZESÍTŐ KÁRTYA (MINDIG LÁTHATÓ A NAPI FÜLÖN) -->
+    <!-- ========================================================= -->
+    <header class="bg-gradient-to-br from-ringneck-dark via-emerald-800 to-ringneck text-white rounded-b-3xl shadow-lg px-4 pt-5 pb-5 sticky top-0 z-30">
+      <!-- Felső sor: Papagáj SVG, Cím és Streak jelvény -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <!-- Egyedi minimalista Örvös Sándorpapagáj (Indian Ringneck) SVG -->
+          <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Örvös sándorpapagáj">
+              <!-- Faroktoll -->
+              <path d="M22 46 L12 60 L20 58 L28 48 Z" fill="#047857"/>
+              <!-- Test -->
+              <path d="M20 34 C20 20, 30 12, 39 14 C46 15.5, 48 22, 46 29 C44 37, 37 47, 25 50 C19 51, 18 44, 20 34 Z" fill="#10B981"/>
+              <!-- Szárny árnyalat -->
+              <path d="M24 34 C26 27, 34 25, 39 30 C41 36, 35 45, 25 47 C21 46, 22 40, 24 34 Z" fill="#059669"/>
+              <!-- Világosabb fejtető -->
+              <path d="M27 17 C31 12, 40 12, 44 17 C40 16, 33 17, 27 17 Z" fill="#34D399"/>
+              <!-- Fekete nyakgyűrű (hím örvös sándorpapagáj jellegzetesség) -->
+              <path d="M30 27 C34 29.5, 41 28.5, 45 25.5" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Lágy rózsaszín nyakörv csík -->
+              <path d="M29 24.8 C33.5 27.2, 40.5 26.2, 44.5 23.2" stroke="#F472B6" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Korallpiros csőr (felső + alsó) -->
+              <path d="M44 17.5 C51 17.5, 55 21.5, 53 26.5 C51 24.5, 48 23.5, 44.5 23.5 Z" fill="#E11D48"/>
+              <path d="M44.5 23.5 C47.5 23.5, 49.5 25, 48.5 27 C46.5 27, 44.5 26, 44 24.5 Z" fill="#9F1239"/>
+              <!-- Szem -->
+              <circle cx="40.5" cy="18.8" r="2.2" fill="#FFFFFF"/>
+              <circle cx="41" cy="18.8" r="1.2" fill="#0F172A"/>
+              <circle cx="41.4" cy="18.4" r="0.4" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight leading-tight flex items-center gap-1.5">
+              Ringneck Pontok
+            </h1>
+            <p class="text-xs text-emerald-100/90 font-medium">Napi szokás- &amp; fegyelemkövető</p>
+          </div>
+        </div>
+
+        <!-- Aktuális Streak jelvény -->
+        <div class="flex flex-col items-end">
+          <div id="headerStreakBadge" class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-2xl shadow-sm">
+            <span class="text-sm leading-none">🔥</span>
+            <span id="headerStreakCount" class="text-sm font-bold">0</span>
+            <span class="text-[11px] text-emerald-100 font-medium">nap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Napi összesítő + Dátumválasztó (Csak a Napi fülön látszik teljesen, máshol kompakt) -->
+      <div id="dailyHeaderBar" class="bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <!-- Dátum léptető -->
+        <div class="flex items-center gap-1.5">
+          <button id="prevDayBtn" type="button" aria-label="Előző nap"
+            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <button id="todayJumpBtn" type="button" class="text-left px-2 py-1 rounded-xl hover:bg-white/10 transition">
+            <div id="selectedDateLabel" class="text-sm font-bold leading-tight">Ma</div>
+            <div id="selectedDateSub" class="text-[11px] text-emerald-100/90 font-medium">2026. nov. 28. • Szo</div>
+          </button>
+
+          <button id="nextDayBtn" type="button" aria-label="Következő nap"
+            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Élő napi pontszám -->
+        <div class="text-right pl-2 border-l border-white/20">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-100/80 font-semibold">Napi mérleg</div>
+          <div class="flex items-baseline justify-end gap-1">
+            <span id="liveDailyScore" class="text-2xl font-extrabold tracking-tight">0</span>
+            <span class="text-xs font-semibold text-emerald-200">/ 15 pt</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- FŐ TARTALOM (4 FÜL)                                       -->
+    <!-- ========================================================= -->
+    <main class="flex-1 px-4 pt-4 pb-safe">
+
+      <!-- ===================================== -->
+      <!-- 1. FÜL: NAPI RÖGZÍTŐ                  -->
+      <!-- ===================================== -->
+      <section id="tab-daily" class="tab-panel space-y-3.5 fade-in">
+
+        <!-- Napi haladási sáv kártya -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-600">Napi cél haladás</span>
+            <span id="dailyStatusText" class="text-emerald-700">Kezdd el a mai napot!</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="dailyProgressBar" class="h-full bg-gradient-to-r from-ringneck to-ringneck-light rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 1. REGGELI INDULÁS (+5 / -5 bináris) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">⏰</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">1. Reggeli indulás</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Ébresztő után 15 percen belül felöltözve elhagyni az ágyat</p>
+            </div>
+            <span id="badge-morning" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 shrink-0">0 pt</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-action="morning" data-value="yes"
+              class="morning-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700">
+              <span>✓ Megvolt</span>
+              <span class="text-xs opacity-85">(+5)</span>
+            </button>
+            <button type="button" data-action="morning" data-value="no"
+              class="morning-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700">
+              <span>✕ Nem sikerült</span>
+              <span class="text-xs opacity-85">(-5)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. ÖNGONDOZÁS (+3 / -3 bináris) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🫧</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">2. Öngondozás</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Fürdés, arcápolás és a napi higiéniai rutin</p>
+            </div>
+            <span id="badge-selfcare" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 shrink-0">0 pt</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-action="selfcare" data-value="yes"
+              class="selfcare-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700">
+              <span>✓ Megvolt</span>
+              <span class="text-xs opacity-85">(+3)</span>
+            </button>
+            <button type="button" data-action="selfcare" data-value="no"
+              class="selfcare-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700">
+              <span>✕ Elmaradt</span>
+              <span class="text-xs opacity-85">(-3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. VÍZIVÁS (4 gombos választó) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">💧</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">3. Vízivás</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Összesített napi folyadékbevitel</p>
+            </div>
+            <span id="badge-water" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 shrink-0">0 pt</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-action="water" data-value="2+"
+              class="water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center border-slate-200 bg-slate-50 text-slate-700">
+              <span class="text-sm">2+ liter</span>
+              <span class="text-[11px] text-emerald-600 font-semibold">+2 pont</span>
+            </button>
+            <button type="button" data-action="water" data-value="1.5-2"
+              class="water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center border-slate-200 bg-slate-50 text-slate-700">
+              <span class="text-sm">1,5 – 2 liter</span>
+              <span class="text-[11px] text-emerald-600 font-semibold">+1 pont</span>
+            </button>
+            <button type="button" data-action="water" data-value="1-1.5"
+              class="water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center border-slate-200 bg-slate-50 text-slate-700">
+              <span class="text-sm">1 – 1,5 liter</span>
+              <span class="text-[11px] text-rose-600 font-semibold">-1 pont</span>
+            </button>
+            <button type="button" data-action="water" data-value="<1"
+              class="water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center border-slate-200 bg-slate-50 text-slate-700">
+              <span class="text-sm">1 liter alatt</span>
+              <span class="text-[11px] text-rose-600 font-semibold">-2 pont</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. TANULÁS (Automatikus hétköznap 3ó / hétvége 6ó érzékelés) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-lg">📚</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">4. Tanulás</h2>
+                <span id="studyDayTypeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200">
+                  Hétköznap • Cél: 3 óra
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Cél teljesítve: +3 pt, minden hiányzó óra -1 pt</p>
+            </div>
+            <span id="badge-study" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 shrink-0">0 pt</span>
+          </div>
+
+          <!-- Léptető és óraszám kijelző -->
+          <div class="flex items-center justify-between bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5 mb-3">
+            <button id="studyMinusBtn" type="button" aria-label="Fél órával kevesebb"
+              class="w-11 h-11 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-extrabold text-xl shadow-sm active:scale-95 transition flex items-center justify-center">
+              −
+            </button>
+            <div class="text-center">
+              <div id="studyHoursDisplay" class="text-xl font-extrabold text-emerald-950">Nincs megadva</div>
+              <div id="studyGoalStatus" class="text-[11px] font-medium text-slate-500">Állítsd be a mai tanulást</div>
+            </div>
+            <button id="studyPlusBtn" type="button" aria-label="Fél órával több"
+              class="w-11 h-11 rounded-xl bg-emerald-600 text-white font-extrabold text-xl shadow-sm active:scale-95 transition flex items-center justify-center">
+              +
+            </button>
+          </div>
+
+          <!-- Csúszka (0 - 8 óra, 0.5-ös lépések) -->
+          <div class="px-1">
+            <input id="studySlider" type="range" min="0" max="8" step="0.5" value="0" class="w-full ringneck-slider">
+            <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1.5">
+              <span>0 ó</span>
+              <span>2 ó</span>
+              <span>3 ó</span>
+              <span>4 ó</span>
+              <span>6 ó</span>
+              <span>8 ó</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. SZERETETT PRODUKTÍV TEVÉKENYSÉG (+2 ha tanulás kész, -1 ha nincs) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎨</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">5. Szeretett produktív</h2>
+              </div>
+              <p id="productiveSubtext" class="text-xs text-slate-500 mt-0.5">
+                Teljesített tanulás mellett +2 pt, anélkül -1 pt
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span id="badge-productive" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">0 pt</span>
+              <button id="toggle-productive" type="button" role="switch" aria-checked="false"
+                class="relative inline-flex h-8 w-14 items-center rounded-full bg-slate-200 transition-colors duration-200 focus:outline-none">
+                <span class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1"></span>
+              </button>
+            </div>
+          </div>
+          <div id="productiveWarning" class="hidden mt-2.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            ⚠️ A napi tanulási cél még nincs teljesítve, ezért ez most <strong>-1 pontot</strong> ér!
+          </div>
+        </div>
+
+        <!-- 6. BRAINROT (-3 ha tanulás nincs kész, 0 ha kész) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">📱</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">6. Brainrot</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Céltalan görgetés (csak tanulás nélkül -3 pt)</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span id="badge-brainrot" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">0 pt</span>
+              <button id="toggle-brainrot" type="button" role="switch" aria-checked="false"
+                class="relative inline-flex h-8 w-14 items-center rounded-full bg-slate-200 transition-colors duration-200 focus:outline-none">
+                <span class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1"></span>
+              </button>
+            </div>
+          </div>
+          <div id="brainrotSafeNote" class="hidden mt-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            🦜 Szép munka! Mivel a napi tanulási célod megvan, a brainrotért most <strong>nincs levonás (0 pt)</strong>.
+          </div>
+        </div>
+
+        <!-- 7. PISITARTOGATÁS (-3 fix) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🚻</span>
+                <h2 class="font-bold text-slate-900 text-[15px]">7. Pisitartogatás</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Előfordulása esetén fix -3 büntetőpont</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span id="badge-pee" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">0 pt</span>
+              <button id="toggle-pee" type="button" role="switch" aria-checked="false"
+                class="relative inline-flex h-8 w-14 items-center rounded-full bg-slate-200 transition-colors duration-200 focus:outline-none">
+                <span class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Napi adatok törlése gyorsgomb (csak ehhez a naphoz) -->
+        <div class="pt-1 pb-2 text-center">
+          <button id="clearSingleDayBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition py-2 px-4 rounded-xl">
+            Nap adatainak alaphelyzetbe állítása
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 2. FÜL: GRAFIKONOK ÉS STATISZTIKÁK    -->
+      <!-- ===================================== -->
+      <section id="tab-stats" class="tab-panel hidden space-y-4 fade-in">
+
+        <!-- Összefoglaló KPI kártyák -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-900/5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aktuális hét</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="statCurrentWeekScore" class="text-2xl font-extrabold text-emerald-700">0</span>
+              <span class="text-xs font-semibold text-slate-400">/ 105 pt</span>
+            </div>
+            <div id="statCurrentWeekAvg" class="text-[11px] text-slate-500 mt-0.5">Átlag: 0 pt/nap</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-900/5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kumulált pont</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="statTotalScore" class="text-2xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs font-semibold text-slate-400">pt</span>
+            </div>
+            <div id="statTrackedDays" class="text-[11px] text-slate-500 mt-0.5">0 rögzített nap</div>
+          </div>
+        </div>
+
+        <!-- Napi bontású oszlopdiagram -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Napi pontszámok</h2>
+              <p class="text-[11px] text-slate-500">Zöld: pozitív, Piros: negatív nap</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl">
+              <button type="button" data-range="7" class="range-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-emerald-800 shadow-sm">7n</button>
+              <button type="button" data-range="14" class="range-btn px-2.5 py-1 text-xs font-bold rounded-lg text-slate-500">14n</button>
+              <button type="button" data-range="30" class="range-btn px-2.5 py-1 text-xs font-bold rounded-lg text-slate-500">30n</button>
+            </div>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Heti összesítő diagram -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Heti összesítő (max. 105 pt)</h2>
+              <p class="text-[11px] text-slate-500">Naptári hetek (Hétfő – Vasárnap)</p>
+            </div>
+          </div>
+          <div class="relative h-48 w-full">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Kategória bontás -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <h2 class="font-bold text-slate-900 text-sm mb-1">Kategória bontás</h2>
+          <p class="text-[11px] text-slate-500 mb-3">Összesített pontok szokásonként (hol nyersz és hol megy el)</p>
+          <div id="categoryBreakdownList" class="space-y-2.5">
+            <!-- JS tölti fel -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 3. FÜL: KITÜNTETÉSEK (ACHIEVEMENTS)   -->
+      <!-- ===================================== -->
+      <section id="tab-achievements" class="tab-panel hidden space-y-3.5 fade-in">
+        <!-- Kitüntetés fejléc kártya -->
+        <div class="bg-gradient-to-r from-emerald-800 to-ringneck text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-base">Papagáj Kitüntetések</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Gyűjtsd a sorozatokat és mérföldköveket!</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-3.5 py-2 text-center shrink-0">
+            <div id="achievementsSummaryCount" class="text-lg font-extrabold leading-none">0 / 8</div>
+            <div class="text-[10px] text-emerald-100 font-semibold mt-0.5">Feloldva</div>
+          </div>
+        </div>
+
+        <!-- Kitüntetés kártyák listája -->
+        <div id="achievementsList" class="space-y-3">
+          <!-- JS tölti fel -->
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 4. FÜL: BEÁLLÍTÁSOK & ADATKEZELÉS     -->
+      <!-- ===================================== -->
+      <section id="tab-settings" class="tab-panel hidden space-y-4 fade-in">
+
+        <!-- Teszt / Mintaadatok -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5">
+          <h2 class="font-bold text-slate-900 text-sm mb-1">Kipróbálás és tesztelés</h2>
+          <p class="text-xs text-slate-500 mb-3">
+            Tölts be 14 napnyi valósághű mintaadatot, hogy azonnal kipróbálhasd a grafikonokat és a kitüntetéseket.
+          </p>
+          <button id="loadSampleDataBtn" type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <span>🦜</span>
+            <span>Mintaadatok betöltése (14 nap)</span>
+          </button>
+        </div>
+
+        <!-- Biztonsági mentés: Export & Import -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-900/5 space-y-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-sm mb-1">Biztonsági mentés (JSON)</h2>
+            <p class="text-xs text-slate-500">Minden adatod a telefonodon marad. Exportáld néha, hogy biztonságban legyen!</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportJsonBtn" type="button"
+              class="py-3 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <span>⬇️</span>
+              <span>JSON letöltés</span>
+            </button>
+            <button id="copyJsonBtn" type="button"
+              class="py-3 px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <span>📋</span>
+              <span>Vágólapra másolás</span>
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-600 mb-2">JSON importálása fájlból:</label>
+            <label for="importJsonFile"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
+              <span>📂</span>
+              <span>JSON fájl kiválasztása</span>
+            </label>
+            <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+
+        <!-- Android Chrome Telepítési Súgó -->
+        <div class="bg-emerald-50/80 rounded-2xl p-4 border border-emerald-200/80">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">📱</span>
+            <h2 class="font-bold text-emerald-950 text-sm">Telepítés Android kezdőképernyőre</h2>
+          </div>
+          <ol class="text-xs text-emerald-900/90 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Nyisd meg ezt az oldalt <strong>Google Chrome</strong> böngészőben Androidon.</li>
+            <li>Koppints a jobb felső sarokban lévő <strong>három pöttyre (⋮)</strong>.</li>
+            <li>Válaszd a <strong>„Hozzáadás a kezdőképernyőhöz”</strong> vagy <strong>„Alkalmazás telepítése”</strong> menüpontot.</li>
+            <li>Ezután teljes képernyős, saját ikonos appként fog indulni, offline is!</li>
+          </ol>
+        </div>
+
+        <!-- Veszélyzóna: Összes adat törlése -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200/70">
+          <h2 class="font-bold text-rose-700 text-sm mb-1">Adatok törlése</h2>
+          <p class="text-xs text-slate-500 mb-3">Minden eddigi nap és statisztika véglegesen törlődik a böngészőből.</p>
+          <button id="deleteAllDataBtn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-[0.98]">
+            🗑️ Összes adat törlése
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- FIX ALSÓ NAVIGÁCIÓS SÁV (BOTTOM NAVIGATION BAR)           -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40">
+      <div class="max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-emerald-900/10 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] bottom-nav-safe">
+        <div class="grid grid-cols-4 h-16">
+          <button type="button" data-tab="daily" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-bold transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="text-[11px]">Napi</span>
+          </button>
+
+          <button type="button" data-tab="stats" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span class="text-[11px]">Grafikon</span>
+          </button>
+
+          <button type="button" data-tab="achievements" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+            <span class="text-[11px]">Kitüntetések</span>
+          </button>
+
+          <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="text-[11px]">Beállítások</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- EGYEDI MEGERŐSÍTŐ MODÁLIS ABLAK (NINCS confirm/alert)      -->
+  <!-- ========================================================= -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-emerald-900/10 fade-in">
+      <h3 id="modalTitle" class="text-base font-extrabold text-slate-900">Megerősítés</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition">
+          Mégse
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition">
+          Megerősítés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOAST ÉRTESÍTÉS                                           -->
+  <!-- ========================================================= -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastInner" class="bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2">
+      <span id="toastText">Mentve</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ALKALMAZÁS LOGIKA (JAVASCRIPT)                            -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------
+      // 1. KONSTANSOK ÉS ÁLLAPOT
+      // ---------------------------------------------------------
+      const STORAGE_KEY = 'ringneck_pontvezeto_data_v1';
+      const HU_DAYS_SHORT = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+      const HU_MONTHS_SHORT = ['jan.', 'feb.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+
+      let allData = {};           // { "YYYY-MM-DD": DayEntry }
+      let selectedDateKey = '';   // Aktuálisan szerkesztett nap
+      let currentTab = 'daily';
+      let chartRangeDays = 7;
+      let dailyChartInstance = null;
+      let weeklyChartInstance = null;
+      let modalConfirmCallback = null;
+      let toastTimer = null;
+
+      // ---------------------------------------------------------
+      // 2. DÁTUM SEGÉDFÜGGVÉNYEK (HELYI IDŐZÓNA)
+      // ---------------------------------------------------------
+      function toDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateKey, delta) {
+        const dt = parseDateKey(dateKey);
+        dt.setDate(dt.getDate() + delta);
+        return toDateKey(dt);
+      }
+
+      function isWeekendKey(dateKey) {
+        const day = parseDateKey(dateKey).getDay(); // 0 = Vasárnap, 6 = Szombat
+        return day === 0 || day === 6;
+      }
+
+      function getStudyGoal(dateKey) {
+        return isWeekendKey(dateKey) ? 6 : 3;
+      }
+
+      // Naptári hét azonosító (Hétfő dátuma YYYY-MM-DD formátumban)
+      function getWeekStartKey(dateKey) {
+        const dt = parseDateKey(dateKey);
+        const day = dt.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        dt.setDate(dt.getDate() + diffToMonday);
+        return toDateKey(dt);
+      }
+
+      function formatHumanDate(dateKey) {
+        const dt = parseDateKey(dateKey);
+        const todayKey = toDateKey(new Date());
+        const yesterdayKey = addDays(todayKey, -1);
+        const tomorrowKey = addDays(todayKey, 1);
+
+        let mainLabel = `${HU_MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}.`;
+        if (dateKey === todayKey) mainLabel = 'Ma';
+        else if (dateKey === yesterdayKey) mainLabel = 'Tegnap';
+        else if (dateKey === tomorrowKey) mainLabel = 'Holnap';
+
+        const subLabel = `${dt.getFullYear()}. ${HU_MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}. • ${HU_DAYS_SHORT[dt.getDay()]}`;
+        return { mainLabel, subLabel };
+      }
+
+      // ---------------------------------------------------------
+      // 3. ADATKEZELÉS (LOCALSTORAGE)
+      // ---------------------------------------------------------
+      function createEmptyEntry() {
+        return {
+          morning: null,     // 'yes' | 'no' | null
+          selfcare: null,    // 'yes' | 'no' | null
+          water: null,       // '2+' | '1.5-2' | '1-1.5' | '<1' | null
+          studyHours: null,  // number (0..8) | null
+          productive: false, // boolean
+          brainrot: false,   // boolean
+          holdingPee: false  // boolean
+        };
+      }
+
+      function isEntryPopulated(entry) {
+        if (!entry) return false;
+        return (
+          entry.morning !== null ||
+          entry.selfcare !== null ||
+          entry.water !== null ||
+          entry.studyHours !== null ||
+          entry.productive === true ||
+          entry.brainrot === true ||
+          entry.holdingPee === true
+        );
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              allData = parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Hiba az adatok betöltésekor:', err);
+          allData = {};
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+        } catch (err) {
+          console.error('Hiba az adatok mentésekor:', err);
+          showToast('Hiba a mentés során!', true);
+        }
+      }
+
+      function getEntry(dateKey) {
+        return allData[dateKey] ? { ...createEmptyEntry(), ...allData[dateKey] } : createEmptyEntry();
+      }
+
+      function updateCurrentEntry(updater) {
+        const entry = getEntry(selectedDateKey);
+        updater(entry);
+        if (isEntryPopulated(entry)) {
+          allData[selectedDateKey] = entry;
+        } else {
+          delete allData[selectedDateKey];
+        }
+        saveData();
+        renderDailyView();
+        updateHeaderStreak();
+      }
+
+      // ---------------------------------------------------------
+      // 4. PONTOZÁSI LOGIKA (PONTOSAN A MEGADOTT KÉPLETEKKEL)
+      // ---------------------------------------------------------
+      function calculateDayBreakdown(dateKey, entry) {
+        const goal = getStudyGoal(dateKey);
+
+        // 1. Reggeli indulás (+5 / -5)
+        let morningPts = 0;
+        if (entry.morning === 'yes') morningPts = 5;
+        else if (entry.morning === 'no') morningPts = -5;
+
+        // 2. Öngondozás (+3 / -3)
+        let selfcarePts = 0;
+        if (entry.selfcare === 'yes') selfcarePts = 3;
+        else if (entry.selfcare === 'no') selfcarePts = -3;
+
+        // 3. Vízivás (+2 / +1 / -1 / -2)
+        let waterPts = 0;
+        if (entry.water === '2+') waterPts = 2;
+        else if (entry.water === '1.5-2') waterPts = 1;
+        else if (entry.water === '1-1.5') waterPts = -1;
+        else if (entry.water === '<1') waterPts = -2;
+
+        // 4. Tanulás: Math.min(3, 3 - (goal - hours))
+        let studyPts = 0;
+        const studyGoalMet = entry.studyHours !== null && entry.studyHours >= goal;
+        if (entry.studyHours !== null) {
+          studyPts = Math.min(3, 3 - (goal - entry.studyHours));
+          // Kerekítés 0.5-re lebegőpontos pontatlanság elkerülésére
+          studyPts = Math.round(studyPts * 10) / 10;
+        }
+
+        // 5. Szeretett produktív (+2 ha tanulás kész, -1 ha nincs)
+        let productivePts = 0;
+        if (entry.productive) {
+          productivePts = studyGoalMet ? 2 : -1;
+        }
+
+        // 6. Brainrot (-3 ha nincs meg a tanulás, 0 ha megvan)
+        let brainrotPts = 0;
+        if (entry.brainrot) {
+          brainrotPts = studyGoalMet ? 0 : -3;
+        }
+
+        // 7. Pisitartogatás (-3 fix)
+        const peePts = entry.holdingPee ? -3 : 0;
+
+        const total = Math.round((morningPts + selfcarePts + waterPts + studyPts + productivePts + brainrotPts + peePts) * 10) / 10;
+
+        return {
+          goal,
+          studyGoalMet,
+          morningPts,
+          selfcarePts,
+          waterPts,
+          studyPts,
+          productivePts,
+          brainrotPts,
+          peePts,
+          total
+        };
+      }
+
+      function formatPts(val) {
+        if (val > 0) return `+${val} pt`;
+        if (val < 0) return `${val} pt`;
+        return '0 pt';
+      }
+
+      function styleBadge(el, val) {
+        el.textContent = formatPts(val);
+        el.className = 'text-xs font-bold px-2.5 py-1 rounded-full shrink-0 transition-colors ';
+        if (val > 0) {
+          el.className += 'bg-emerald-100 text-emerald-800';
+        } else if (val < 0) {
+          el.className += 'bg-rose-100 text-rose-700';
+        } else {
+          el.className += 'bg-slate-100 text-slate-500';
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 5. NAPI NÉZET RENDERELÉSE
+      // ---------------------------------------------------------
+      function renderDailyView() {
+        const entry = getEntry(selectedDateKey);
+        const calc = calculateDayBreakdown(selectedDateKey, entry);
+        const { mainLabel, subLabel } = formatHumanDate(selectedDateKey);
+
+        // Fejléc dátum és összpontszám
+        document.getElementById('selectedDateLabel').textContent = mainLabel;
+        document.getElementById('selectedDateSub').textContent = subLabel;
+
+        const scoreEl = document.getElementById('liveDailyScore');
+        scoreEl.textContent = calc.total > 0 ? `+${calc.total}` : `${calc.total}`;
+        scoreEl.className = 'text-2xl font-extrabold tracking-tight ' +
+          (calc.total > 0 ? 'text-emerald-200' : calc.total < 0 ? 'text-rose-300' : 'text-white');
+
+        // Haladási sáv (0..15 skálán)
+        const pct = Math.max(0, Math.min(100, (calc.total / 15) * 100));
+        const progBar = document.getElementById('dailyProgressBar');
+        progBar.style.width = `${pct}%`;
+        progBar.className = 'h-full rounded-full transition-all duration-300 ' +
+          (calc.total < 0 ? 'bg-rose-500' : 'bg-gradient-to-r from-ringneck to-ringneck-light');
+
+        const statusEl = document.getElementById('dailyStatusText');
+        if (!isEntryPopulated(entry)) {
+          statusEl.textContent = 'Még nincs rögzített adat ezen a napon';
+          statusEl.className = 'text-slate-400';
+        } else if (calc.total >= 13) {
+          statusEl.textContent = '🦜 Szárnyaló nap! Fantasztikus fegyelem!';
+          statusEl.className = 'text-emerald-700';
+        } else if (calc.total >= 7) {
+          statusEl.textContent = 'Szép haladás, csak így tovább!';
+          statusEl.className = 'text-emerald-600';
+        } else if (calc.total > 0) {
+          statusEl.textContent = 'Pozitív mérleg – van még tér a javításra';
+          statusEl.className = 'text-amber-600';
+        } else {
+          statusEl.textContent = 'Holnap új nap, új esély!';
+          statusEl.className = 'text-rose-600';
+        }
+
+        // 1. Reggeli indulás gombok
+        styleBadge(document.getElementById('badge-morning'), calc.morningPts);
+        document.querySelectorAll('.morning-btn').forEach(btn => {
+          const val = btn.dataset.value;
+          const active = entry.morning === val;
+          if (active && val === 'yes') {
+            btn.className = 'morning-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-emerald-600 bg-emerald-600 text-white shadow-sm';
+          } else if (active && val === 'no') {
+            btn.className = 'morning-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-rose-600 bg-rose-600 text-white shadow-sm';
+          } else {
+            btn.className = 'morning-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100';
+          }
+        });
+
+        // 2. Öngondozás gombok
+        styleBadge(document.getElementById('badge-selfcare'), calc.selfcarePts);
+        document.querySelectorAll('.selfcare-btn').forEach(btn => {
+          const val = btn.dataset.value;
+          const active = entry.selfcare === val;
+          if (active && val === 'yes') {
+            btn.className = 'selfcare-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-emerald-600 bg-emerald-600 text-white shadow-sm';
+          } else if (active && val === 'no') {
+            btn.className = 'selfcare-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-rose-600 bg-rose-600 text-white shadow-sm';
+          } else {
+            btn.className = 'selfcare-btn py-3 px-3 rounded-xl border-2 text-sm font-bold transition active:scale-[0.98] flex items-center justify-center gap-1.5 border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100';
+          }
+        });
+
+        // 3. Vízivás gombok
+        styleBadge(document.getElementById('badge-water'), calc.waterPts);
+        document.querySelectorAll('.water-btn').forEach(btn => {
+          const val = btn.dataset.value;
+          const active = entry.water === val;
+          const isPositive = val === '2+' || val === '1.5-2';
+          if (active) {
+            btn.className = 'water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center shadow-sm ' +
+              (isPositive ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : 'border-rose-500 bg-rose-50 text-rose-950');
+          } else {
+            btn.className = 'water-btn py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition active:scale-[0.98] flex flex-col items-center justify-center border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100';
+          }
+        });
+
+        // 4. Tanulás
+        styleBadge(document.getElementById('badge-study'), calc.studyPts);
+        const dayTypeBadge = document.getElementById('studyDayTypeBadge');
+        if (isWeekendKey(selectedDateKey)) {
+          dayTypeBadge.textContent = 'Hétvége • Cél: 6 óra';
+          dayTypeBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200';
+        } else {
+          dayTypeBadge.textContent = 'Hétköznap • Cél: 3 óra';
+          dayTypeBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        }
+
+        const slider = document.getElementById('studySlider');
+        const hoursDisplay = document.getElementById('studyHoursDisplay');
+        const goalStatus = document.getElementById('studyGoalStatus');
+
+        if (entry.studyHours === null) {
+          slider.value = 0;
+          hoursDisplay.textContent = 'Nincs megadva';
+          goalStatus.textContent = `Cél: ${calc.goal} óra (+3 pt)`;
+          goalStatus.className = 'text-[11px] font-medium text-slate-500';
+        } else {
+          slider.value = entry.studyHours;
+          hoursDisplay.textContent = `${String(entry.studyHours).replace('.', ',')} óra`;
+          if (calc.studyGoalMet) {
+            goalStatus.textContent = '✓ Napi tanulási cél teljesítve!';
+            goalStatus.className = 'text-[11px] font-bold text-emerald-700';
+          } else {
+            const missing = Math.round((calc.goal - entry.studyHours) * 10) / 10;
+            goalStatus.textContent = `Még ${String(missing).replace('.', ',')} óra hiányzik a célhoz`;
+            goalStatus.className = 'text-[11px] font-semibold text-amber-700';
+          }
+        }
+
+        // 5. Szeretett produktív
+        styleBadge(document.getElementById('badge-productive'), calc.productivePts);
+        updateToggleUI(document.getElementById('toggle-productive'), entry.productive, calc.studyGoalMet ? 'emerald' : 'rose');
+        document.getElementById('productiveWarning').classList.toggle('hidden', !(entry.productive && !calc.studyGoalMet));
+
+        // 6. Brainrot
+        styleBadge(document.getElementById('badge-brainrot'), calc.brainrotPts);
+        updateToggleUI(document.getElementById('toggle-brainrot'), entry.brainrot, calc.studyGoalMet ? 'emerald' : 'rose');
+        document.getElementById('brainrotSafeNote').classList.toggle('hidden', !(entry.brainrot && calc.studyGoalMet));
+
+        // 7. Pisitartogatás
+        styleBadge(document.getElementById('badge-pee'), calc.peePts);
+        updateToggleUI(document.getElementById('toggle-pee'), entry.holdingPee, 'rose');
+      }
+
+      function updateToggleUI(btn, isOn, colorType) {
+        btn.setAttribute('aria-checked', String(isOn));
+        const knob = btn.querySelector('span');
+        if (isOn) {
+          btn.className = 'relative inline-flex h-8 w-14 items-center rounded-full transition-colors duration-200 focus:outline-none ' +
+            (colorType === 'emerald' ? 'bg-emerald-600' : 'bg-rose-600');
+          knob.className = 'inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-7';
+        } else {
+          btn.className = 'relative inline-flex h-8 w-14 items-center rounded-full bg-slate-200 transition-colors duration-200 focus:outline-none';
+          knob.className = 'inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1';
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 6. STREAK ÉS KITÜNTETÉSEK SZÁMÍTÁSA
+      // ---------------------------------------------------------
+      function getSortedPopulatedKeys() {
+        return Object.keys(allData)
+          .filter(k => isEntryPopulated(allData[k]))
+          .sort(); // YYYY-MM-DD alfabetikus = időrendi
+      }
+
+      // Aktuális pozitív napi streak (mától vagy tegnaptól visszafelé)
+      function getCurrentPositiveStreak() {
+        const todayKey = toDateKey(new Date());
+        let cursor = todayKey;
+        const todayEntry = allData[todayKey];
+
+        // Ha a mai nap még nincs kitöltve vagy még <= 0, nézzük tegnaptól
+        if (!isEntryPopulated(todayEntry) || calculateDayBreakdown(todayKey, todayEntry).total <= 0) {
+          cursor = addDays(todayKey, -1);
+        }
+
+        let streak = 0;
+        while (true) {
+          const entry = allData[cursor];
+          if (!isEntryPopulated(entry)) break;
+          if (calculateDayBreakdown(cursor, entry).total > 0) {
+            streak++;
+            cursor = addDays(cursor, -1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      // Leghosszabb egymást követő napok száma adott feltételre
+      function getMaxConsecutiveDays(predicateFn) {
+        const keys = getSortedPopulatedKeys();
+        let maxRun = 0;
+        let currentRun = 0;
+        let prevKey = null;
+
+        for (const key of keys) {
+          const entry = allData[key];
+          const calc = calculateDayBreakdown(key, entry);
+          if (predicateFn(key, entry, calc)) {
+            if (prevKey && addDays(prevKey, 1) === key) {
+              currentRun++;
+            } else {
+              currentRun = 1;
+            }
+            if (currentRun > maxRun) maxRun = currentRun;
+            prevKey = key;
+          } else {
+            currentRun = 0;
+            prevKey = null;
+          }
+        }
+        return maxRun;
+      }
+
+      function computeAllAchievements() {
+        const keys = getSortedPopulatedKeys();
+        const totalTrackedDays = keys.length;
+
+        let cumulativePoints = 0;
+        const weeklyTotals = {};
+
+        for (const k of keys) {
+          const calc = calculateDayBreakdown(k, allData[k]);
+          cumulativePoints += calc.total;
+          const wk = getWeekStartKey(k);
+          weeklyTotals[wk] = (weeklyTotals[wk] || 0) + calc.total;
+        }
+        cumulativePoints = Math.round(cumulativePoints * 10) / 10;
+
+        const maxWeeklyScore = Object.values(weeklyTotals).length
+          ? Math.max(...Object.values(weeklyTotals))
+          : 0;
+
+        const maxMorningStreak = getMaxConsecutiveDays((k, e, c) => c.morningPts === 5);
+        const maxPositiveStreak = getMaxConsecutiveDays((k, e, c) => c.total > 0);
+        const maxWaterStreak = getMaxConsecutiveDays((k, e) => e.water === '2+');
+        const maxNoBrainrotPenaltyStreak = getMaxConsecutiveDays((k, e, c) => c.brainrotPts === 0);
+
+        return [
+          {
+            id: 'first_wing',
+            icon: '🪶',
+            title: 'Első szárnycsapás',
+            desc: 'Rögzítsd az első napodat a pontvezetőben.',
+            current: Math.min(totalTrackedDays, 1),
+            target: 1,
+            unit: 'nap',
+            unlocked: totalTrackedDays >= 1
+          },
+          {
+            id: 'morning_preen',
+            icon: '🌅',
+            title: 'Hajnali tollászkodás',
+            desc: '7 egymást követő nap +5 pontos reggeli indulás.',
+            current: Math.min(maxMorningStreak, 7),
+            target: 7,
+            unit: 'nap',
+            unlocked: maxMorningStreak >= 7
+          },
+          {
+            id: 'streak_10',
+            icon: '🔥',
+            title: '10 Day Streak',
+            desc: '10 egymást követő rögzített nap pozitív napi pontszámmal.',
+            current: Math.min(maxPositiveStreak, 10),
+            target: 10,
+            unit: 'nap',
+            unlocked: maxPositiveStreak >= 10
+          },
+          {
+            id: 'hydrated_parrot',
+            icon: '💧',
+            title: 'Hidratált papagáj',
+            desc: '7 egymást követő nap 2+ liter vízivás.',
+            current: Math.min(maxWaterStreak, 7),
+            target: 7,
+            unit: 'nap',
+            unlocked: maxWaterStreak >= 7
+          },
+          {
+            id: 'club_100',
+            icon: '🥉',
+            title: '100 pontos klub',
+            desc: 'Érj el összesen 100 kumulált pontot.',
+            current: Math.max(0, Math.min(cumulativePoints, 100)),
+            target: 100,
+            unit: 'pt',
+            unlocked: cumulativePoints >= 100
+          },
+          {
+            id: 'milestone_500',
+            icon: '👑',
+            title: '500 pontos mérföldkő',
+            desc: 'Érj el összesen 500 kumulált pontot.',
+            current: Math.max(0, Math.min(cumulativePoints, 500)),
+            target: 500,
+            unit: 'pt',
+            unlocked: cumulativePoints >= 500
+          },
+          {
+            id: 'perfect_week',
+            icon: '🏆',
+            title: 'Tökéletes hét',
+            desc: 'Gyűjts legalább 90 pontot egyetlen naptári héten.',
+            current: Math.max(0, Math.min(Math.round(maxWeeklyScore), 90)),
+            target: 90,
+            unit: 'pt',
+            unlocked: maxWeeklyScore >= 90
+          },
+          {
+            id: 'disciplined_mind',
+            icon: '🧠',
+            title: 'Fegyelmezett elme',
+            desc: '14 egymást követő rögzített nap Brainrot levonás nélkül.',
+            current: Math.min(maxNoBrainrotPenaltyStreak, 14),
+            target: 14,
+            unit: 'nap',
+            unlocked: maxNoBrainrotPenaltyStreak >= 14
+          }
+        ];
+      }
+
+      function updateHeaderStreak() {
+        const streak = getCurrentPositiveStreak();
+        document.getElementById('headerStreakCount').textContent = streak;
+      }
+
+      function renderAchievementsView() {
+        const list = computeAllAchievements();
+        const unlockedCount = list.filter(a => a.unlocked).length;
+        document.getElementById('achievementsSummaryCount').textContent = `${unlockedCount} / ${list.length}`;
+
+        const container = document.getElementById('achievementsList');
+        container.innerHTML = '';
+
+        list.forEach(item => {
+          const pct = Math.min(100, Math.round((item.current / item.target) * 100));
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl p-4 border transition ' + (
+            item.unlocked
+              ? 'bg-white border-emerald-300 shadow-sm'
+              : 'bg-white/75 border-slate-200/80 opacity-90'
+          );
+
+          card.innerHTML = `
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${
+                item.unlocked
+                  ? 'bg-gradient-to-br from-emerald-100 to-pink-100 border border-emerald-200 shadow-inner'
+                  : 'bg-slate-100 grayscale opacity-60'
+              }">
+                ${item.icon}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-sm ${item.unlocked ? 'text-emerald-950' : 'text-slate-700'} truncate">${item.title}</h3>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 ${
+                    item.unlocked
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-100 text-slate-500'
+                  }">
+                    ${item.unlocked ? '✓ Feloldva' : 'Zárolva'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 leading-snug">${item.desc}</p>
+                <div class="mt-2.5">
+                  <div class="flex justify-between text-[11px] font-semibold mb-1">
+                    <span class="${item.unlocked ? 'text-emerald-700' : 'text-slate-500'}">${item.current} / ${item.target} ${item.unit}</span>
+                    <span class="text-slate-400">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500 ${
+                      item.unlocked ? 'bg-gradient-to-r from-ringneck to-ringneck-light' : 'bg-pink-400/80'
+                    }" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 7. GRAFIKONOK ÉS STATISZTIKÁK RENDERELÉSE
+      // ---------------------------------------------------------
+      function renderStatsView() {
+        const keys = getSortedPopulatedKeys();
+        const todayKey = toDateKey(new Date());
+        const currentWeekStart = getWeekStartKey(todayKey);
+
+        let totalScore = 0;
+        let currentWeekScore = 0;
+        let currentWeekDays = 0;
+
+        // Kategória összesítők
+        const catTotals = {
+          morning: { label: 'Reggeli indulás', icon: '⏰', pts: 0 },
+          selfcare: { label: 'Öngondozás', icon: '🫧', pts: 0 },
+          water: { label: 'Vízivás', icon: '💧', pts: 0 },
+          study: { label: 'Tanulás', icon: '📚', pts: 0 },
+          productive: { label: 'Szeretett produktív', icon: '🎨', pts: 0 },
+          brainrot: { label: 'Brainrot', icon: '📱', pts: 0 },
+          pee: { label: 'Pisitartogatás', icon: '🚻', pts: 0 }
+        };
+
+        for (const k of keys) {
+          const c = calculateDayBreakdown(k, allData[k]);
+          totalScore += c.total;
+          if (getWeekStartKey(k) === currentWeekStart) {
+            currentWeekScore += c.total;
+            currentWeekDays++;
+          }
+          catTotals.morning.pts += c.morningPts;
+          catTotals.selfcare.pts += c.selfcarePts;
+          catTotals.water.pts += c.waterPts;
+          catTotals.study.pts += c.studyPts;
+          catTotals.productive.pts += c.productivePts;
+          catTotals.brainrot.pts += c.brainrotPts;
+          catTotals.pee.pts += c.peePts;
+        }
+
+        totalScore = Math.round(totalScore * 10) / 10;
+        currentWeekScore = Math.round(currentWeekScore * 10) / 10;
+        const weekAvg = currentWeekDays > 0 ? Math.round((currentWeekScore / currentWeekDays) * 10) / 10 : 0;
+
+        document.getElementById('statCurrentWeekScore').textContent = currentWeekScore > 0 ? `+${currentWeekScore}` : currentWeekScore;
+        document.getElementById('statCurrentWeekAvg').textContent = `Átlag: ${weekAvg > 0 ? '+' : ''}${weekAvg} pt/nap (${currentWeekDays} nap)`;
+        document.getElementById('statTotalScore').textContent = totalScore > 0 ? `+${totalScore}` : totalScore;
+        document.getElementById('statTrackedDays').textContent = `${keys.length} rögzített nap`;
+
+        // 1. Napi bontású grafikon
+        renderDailyChart(todayKey);
+
+        // 2. Heti összesítő grafikon (utolsó 5 hét)
+        renderWeeklyChart(currentWeekStart);
+
+        // 3. Kategória bontás lista
+        renderCategoryBreakdown(catTotals);
+      }
+
+      function renderDailyChart(todayKey) {
+        const labels = [];
+        const values = [];
+        const bgColors = [];
+
+        for (let i = chartRangeDays - 1; i >= 0; i--) {
+          const dk = addDays(todayKey, -i);
+          const dt = parseDateKey(dk);
+          labels.push(chartRangeDays <= 7
+            ? `${HU_DAYS_SHORT[dt.getDay()]} ${dt.getDate()}.`
+            : `${dt.getMonth() + 1}.${dt.getDate()}.`);
+
+          const entry = allData[dk];
+          if (isEntryPopulated(entry)) {
+            const pts = calculateDayBreakdown(dk, entry).total;
+            values.push(pts);
+            bgColors.push(pts >= 0 ? '#10B981' : '#F43F5E');
+          } else {
+            values.push(0);
+            bgColors.push('#E2E8F0');
+          }
+        }
+
+        const ctx = document.getElementById('dailyChart').getContext('2d');
+        if (dailyChartInstance) dailyChartInstance.destroy();
+
+        dailyChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Napi pontszám',
+              data: values,
+              backgroundColor: bgColors,
+              borderRadius: 6,
+              borderSkipped: false,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#064E3B',
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.raw > 0 ? '+' : ''}${ctx.raw} pont`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  font: { family: 'Inter', size: 10, weight: '600' },
+                  color: '#64748B',
+                  maxRotation: 0,
+                  autoSkip: true,
+                  maxTicksLimit: 8
+                }
+              },
+              y: {
+                suggestedMin: -6,
+                suggestedMax: 15,
+                grid: {
+                  color: (c) => c.tick.value === 0 ? '#0F172A' : '#F1F5F9',
+                  lineWidth: (c) => c.tick.value === 0 ? 1.5 : 1
+                },
+                ticks: {
+                  font: { family: 'Inter', size: 10 },
+                  color: '#64748B'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderWeeklyChart(currentWeekStart) {
+        const weekStarts = [];
+        for (let w = 4; w >= 0; w--) {
+          weekStarts.push(addDays(currentWeekStart, -w * 7));
+        }
+
+        const labels = [];
+        const values = [];
+        const colors = [];
+
+        weekStarts.forEach((ws, idx) => {
+          let sum = 0;
+          for (let d = 0; d < 7; d++) {
+            const dk = addDays(ws, d);
+            if (isEntryPopulated(allData[dk])) {
+              sum += calculateDayBreakdown(dk, allData[dk]).total;
+            }
+          }
+          sum = Math.round(sum * 10) / 10;
+          const dt = parseDateKey(ws);
+          labels.push(idx === 4 ? 'Ez a hét' : `${dt.getMonth() + 1}.${dt.getDate()}. hét`);
+          values.push(sum);
+          colors.push(sum >= 0 ? '#059669' : '#E11D48');
+        });
+
+        const ctx = document.getElementById('weeklyChart').getContext('2d');
+        if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+        weeklyChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Heti összpont',
+              data: values,
+              backgroundColor: colors,
+              borderRadius: 8,
+              maxBarThickness: 36
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#064E3B',
+                padding: 10,
+                cornerRadius: 10,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.raw > 0 ? '+' : ''}${ctx.raw} / 105 pont`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Inter', size: 10, weight: '600' }, color: '#64748B' }
+              },
+              y: {
+                suggestedMin: 0,
+                suggestedMax: 105,
+                grid: {
+                  color: (c) => c.tick.value === 0 ? '#0F172A' : '#F1F5F9'
+                },
+                ticks: { font: { family: 'Inter', size: 10 }, color: '#64748B' }
+              }
+            }
+          }
+        });
+      }
+
+      function renderCategoryBreakdown(catTotals) {
+        const container = document.getElementById('categoryBreakdownList');
+        container.innerHTML = '';
+
+        const arr = Object.values(catTotals).sort((a, b) => b.pts - a.pts);
+        const maxAbs = Math.max(1, ...arr.map(i => Math.abs(i.pts)));
+
+        arr.forEach(item => {
+          const pts = Math.round(item.pts * 10) / 10;
+          const widthPct = Math.round((Math.abs(pts) / maxAbs) * 100);
+          const isPos = pts >= 0;
+
+          const row = document.createElement('div');
+          row.className = 'space-y-1';
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                <span>${item.icon}</span>
+                <span>${item.label}</span>
+              </span>
+              <span class="font-bold ${pts > 0 ? 'text-emerald-700' : pts < 0 ? 'text-rose-600' : 'text-slate-400'}">
+                ${formatPts(pts)}
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isPos ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${pts === 0 ? 0 : Math.max(6, widthPct)}%"></div>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 8. MINTAADATOK, EXPORT, IMPORT, MODÁL ÉS TOAST
+      // ---------------------------------------------------------
+      function generateSampleData() {
+        const todayKey = toDateKey(new Date());
+        const sample = {};
+
+        // 14 napnyi életszerű mintaadat (vegyes napokkal, de szép streakkel)
+        for (let i = 13; i >= 0; i--) {
+          const dk = addDays(todayKey, -i);
+          const weekend = isWeekendKey(dk);
+          const goal = weekend ? 6 : 3;
+
+          // 11. és 12. nap régebben kicsit gyengébb, utolsó 10 nap erős pozitív streak
+          if (i === 12) {
+            sample[dk] = {
+              morning: 'no',
+              selfcare: 'yes',
+              water: '1-1.5',
+              studyHours: weekend ? 2 : 1,
+              productive: false,
+              brainrot: true,
+              holdingPee: false
+            };
+          } else if (i === 11) {
+            sample[dk] = {
+              morning: 'yes',
+              selfcare: 'no',
+              water: '<1',
+              studyHours: weekend ? 4 : 2,
+              productive: true,
+              brainrot: true,
+              holdingPee: true
+            };
+          } else {
+            // Utolsó 10 nap (és a 13. nap) erős teljesítmény
+            const strongMorning = i <= 7 ? 'yes' : (i % 2 === 0 ? 'yes' : 'no');
+            const waterChoice = i <= 6 ? '2+' : (i % 3 === 0 ? '1.5-2' : '2+');
+            const studyH = i === 4 ? (goal - 1) : (i % 2 === 0 ? goal : goal + 0.5);
+            const goalMet = studyH >= goal;
+
+            sample[dk] = {
+              morning: strongMorning,
+              selfcare: 'yes',
+              water: waterChoice,
+              studyHours: studyH,
+              productive: goalMet ? true : false,
+              brainrot: goalMet && i === 3 ? true : false, // tanulás mellett nem von le
+              holdingPee: false
+            };
+          }
+        }
+
+        allData = { ...allData, ...sample };
+        saveData();
+        renderDailyView();
+        updateHeaderStreak();
+        showToast('🦜 14 napnyi mintaadat betöltve!');
+      }
+
+      function exportJsonFile() {
+        const payload = JSON.stringify(allData, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ringneck-pontok-${toDateKey(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON mentés letöltve!');
+      }
+
+      function copyJsonToClipboard() {
+        const payload = JSON.stringify(allData, null, 2);
+        const ta = document.createElement('textarea');
+        ta.value = payload;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSON a vágólapra másolva!');
+        } catch (err) {
+          showToast('Nem sikerült a másolás.', true);
+        }
+        ta.remove();
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalMessage').textContent = message;
+        document.getElementById('modalConfirmBtn').textContent = confirmLabel;
+        modalConfirmCallback = onConfirm;
+        const modal = document.getElementById('customModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById('customModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalConfirmCallback = null;
+      }
+
+      function showToast(text, isError = false) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        document.getElementById('toastText').textContent = text;
+        inner.className = 'text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 ' +
+          (isError ? 'bg-rose-600' : 'bg-emerald-950');
+
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0');
+          toast.classList.remove('opacity-100');
+        }, 2600);
+      }
+
+      // ---------------------------------------------------------
+      // 9. NAVIGÁCIÓ ÉS ESEMÉNYKEZELŐK
+      // ---------------------------------------------------------
+      function switchTab(tabName) {
+        currentTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+        // A napi dátumsáv csak a Napi fülön kell
+        document.getElementById('dailyHeaderBar').classList.toggle('hidden', tabName !== 'daily');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.className = 'nav-btn flex flex-col items-center justify-center gap-0.5 transition ' +
+            (isActive ? 'text-emerald-700 font-bold' : 'text-slate-400 font-medium hover:text-slate-600');
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (tabName === 'stats') {
+          // Kis késleltetés, hogy a canvas mérete biztosan látható legyen
+          requestAnimationFrame(() => renderStatsView());
+        } else if (tabName === 'achievements') {
+          renderAchievementsView();
+        }
+      }
+
+      function bindEvents() {
+        // Alsó navigáció
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Dátum léptetők
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          selectedDateKey = addDays(selectedDateKey, -1);
+          renderDailyView();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          selectedDateKey = addDays(selectedDateKey, 1);
+          renderDailyView();
+        });
+        document.getElementById('todayJumpBtn').addEventListener('click', () => {
+          selectedDateKey = toDateKey(new Date());
+          renderDailyView();
+          showToast('Mai nap kiválasztva');
+        });
+
+        // 1. Reggeli indulás
+        document.querySelectorAll('.morning-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.value;
+            updateCurrentEntry(e => {
+              e.morning = e.morning === val ? null : val;
+            });
+          });
+        });
+
+        // 2. Öngondozás
+        document.querySelectorAll('.selfcare-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.value;
+            updateCurrentEntry(e => {
+              e.selfcare = e.selfcare === val ? null : val;
+            });
+          });
+        });
+
+        // 3. Vízivás
+        document.querySelectorAll('.water-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.value;
+            updateCurrentEntry(e => {
+              e.water = e.water === val ? null : val;
+            });
+          });
+        });
+
+        // 4. Tanulás (+/- és csúszka)
+        document.getElementById('studyMinusBtn').addEventListener('click', () => {
+          updateCurrentEntry(e => {
+            if (e.studyHours === null) e.studyHours = 0;
+            else e.studyHours = Math.max(0, Math.round((e.studyHours - 0.5) * 10) / 10);
+          });
+        });
+        document.getElementById('studyPlusBtn').addEventListener('click', () => {
+          updateCurrentEntry(e => {
+            if (e.studyHours === null) e.studyHours = 0.5;
+            else e.studyHours = Math.min(8, Math.round((e.studyHours + 0.5) * 10) / 10);
+          });
+        });
+        document.getElementById('studySlider').addEventListener('input', (ev) => {
+          const val = parseFloat(ev.target.value);
+          updateCurrentEntry(e => {
+            e.studyHours = val;
+          });
+        });
+
+        // 5-7. Kapcsolók
+        document.getElementById('toggle-productive').addEventListener('click', () => {
+          updateCurrentEntry(e => { e.productive = !e.productive; });
+        });
+        document.getElementById('toggle-brainrot').addEventListener('click', () => {
+          updateCurrentEntry(e => { e.brainrot = !e.brainrot; });
+        });
+        document.getElementById('toggle-pee').addEventListener('click', () => {
+          updateCurrentEntry(e => { e.holdingPee = !e.holdingPee; });
+        });
+
+        // Egyetlen nap törlése
+        document.getElementById('clearSingleDayBtn').addEventListener('click', () => {
+          if (!allData[selectedDateKey]) {
+            showToast('Ezen a napon nincs mentett adat.');
+            return;
+          }
+          openConfirmModal(
+            'Nap törlése',
+            `Biztosan alaphelyzetbe állítod a(z) ${selectedDateKey} nap adatait?`,
+            'Törlés',
+            () => {
+              delete allData[selectedDateKey];
+              saveData();
+              renderDailyView();
+              updateHeaderStreak();
+              showToast('A nap adatai törölve.');
+            }
+          );
+        });
+
+        // Grafikon időtartam váltó (7 / 14 / 30 nap)
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chartRangeDays = Number(btn.dataset.range);
+            document.querySelectorAll('.range-btn').forEach(b => {
+              const active = Number(b.dataset.range) === chartRangeDays;
+              b.className = 'range-btn px-2.5 py-1 text-xs font-bold rounded-lg transition ' +
+                (active ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-500 hover:text-slate-700');
+            });
+            renderDailyChart(toDateKey(new Date()));
+          });
+        });
+
+        // Beállítások gombok
+        document.getElementById('loadSampleDataBtn').addEventListener('click', () => {
+          openConfirmModal(
+            'Mintaadatok betöltése',
+            '14 napnyi mintaadat kerül betöltésre (a meglévő napoknál felülírhatja az elmúlt 14 napot). Folytatod?',
+            'Betöltés',
+            generateSampleData
+          );
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJsonFile);
+        document.getElementById('copyJsonBtn').addEventListener('click', copyJsonToClipboard);
+
+        document.getElementById('importJsonFile').addEventListener('change', (ev) => {
+          const file = ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const parsed = JSON.parse(e.target.result);
+              if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new Error('Érvénytelen formátum');
+              }
+              allData = parsed;
+              saveData();
+              renderDailyView();
+              updateHeaderStreak();
+              showToast('Adatok sikeresen importálva!');
+            } catch (err) {
+              showToast('Hibás JSON fájl!', true);
+            }
+            ev.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('deleteAllDataBtn').addEventListener('click', () => {
+          openConfirmModal(
+            'Összes adat törlése',
+            'Biztosan törölni szeretnéd az összes eddigi napi bejegyzést és statisztikát? Ez a művelet nem vonható vissza.',
+            'Végleges törlés',
+            () => {
+              allData = {};
+              saveData();
+              renderDailyView();
+              updateHeaderStreak();
+              showToast('Minden adat törölve.');
+            }
+          );
+        });
+
+        // Modális ablak gombok
+        document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+          const cb = modalConfirmCallback;
+          closeConfirmModal();
+          if (cb) cb();
+        });
+        document.getElementById('customModal').addEventListener('click', (ev) => {
+          if (ev.target.id === 'customModal') closeConfirmModal();
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 10. INDÍTÁS
+      // ---------------------------------------------------------
+      function init() {
+        loadData();
+        selectedDateKey = toDateKey(new Date());
+        bindEvents();
+        renderDailyView();
+        updateHeaderStreak();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
