@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5c43" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ringneck" />
+  <title>Ringneck Pontvezető</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f2f6f3;
+      --card: #ffffff;
+      --primary: #0f5c43;
+      --primary-dark: #0a4230;
+      --primary-light: #e6f4ee;
+      --accent: #e03e52;
+      --accent-soft: #fdebed;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --text: #14261f;
+      --muted: #5f746b;
+      --border: #dce7e1;
+      --pos: #15803d;
+      --pos-bg: #dcfce7;
+      --neg: #b91c1c;
+      --neg-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(15, 92, 67, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(145deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 18px rgba(10, 66, 48, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #fff;
+      padding: 2px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      opacity: 0.85;
+    }
+
+    .score-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 8px 14px;
+      border-radius: 16px;
+      text-align: right;
+      min-width: 82px;
+      backdrop-filter: blur(4px);
+    }
+
+    .score-pill .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .score-pill .lbl {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Date switcher */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 6px 8px;
+    }
+
+    .date-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .date-btn:active {
+      transform: scale(0.94);
+    }
+
+    .date-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .date-center {
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .date-center .day-rel {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .date-center .day-full {
+      font-size: 0.76rem;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-head strong {
+      color: var(--text);
+    }
+
+    .progress-head span {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #e6efe9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #0f5c43);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-fill.bonus {
+      background: linear-gradient(90deg, #16a34a, #0d9488, #f59e0b);
+    }
+
+    .progress-fill.neg {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+    }
+
+    /* Habit Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-weight: 750;
+      font-size: 0.98rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .pts-badge {
+      font-size: 0.8rem;
+      font-weight: 750;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #edf2ef;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pts-badge.pos {
+      background: var(--pos-bg);
+      color: var(--pos);
+    }
+
+    .pts-badge.neg {
+      background: var(--neg-bg);
+      color: var(--neg);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .btn-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: #f9fbfa;
+      color: var(--text);
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-size: 0.86rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.97);
+    }
+
+    .opt-btn.active-pos {
+      background: var(--pos-bg);
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .opt-btn.active-neg {
+      background: var(--neg-bg);
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .opt-btn.active-neutral {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Stepper */
+    .study-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #f5f9f6;
+      padding: 7px 11px;
+      border-radius: 10px;
+    }
+
+    .study-meta .tag {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f8fbf9;
+      color: var(--primary-dark);
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:active {
+      transform: scale(0.94);
+      background: var(--primary-light);
+    }
+
+    .step-btn.neg-btn {
+      color: var(--neg);
+    }
+
+    .step-display {
+      flex: 1;
+      text-align: center;
+      background: #f8fbf9;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .step-display.neg-state {
+      background: #fff5f5;
+      border-color: #fca5a5;
+    }
+
+    .step-display.pos-state {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .step-display .hours {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .step-display .sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .study-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 650;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip.active-neg {
+      background: var(--neg);
+      border-color: var(--neg);
+      color: #fff;
+    }
+
+    /* Stats & Charts */
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e6efe9;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .k-lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi .k-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary-dark);
+    }
+
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+      padding-top: 6px;
+    }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #eef3f0;
+      font-size: 0.86rem;
+    }
+
+    .cat-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Achievements */
+    .ach-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .ach-card.unlocked {
+      border-color: #86efac;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .ach-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      background: #eef3f0;
+      flex-shrink: 0;
+    }
+
+    .ach-card.unlocked .ach-icon {
+      background: var(--pos-bg);
+    }
+
+    .ach-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ach-title {
+      font-weight: 750;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ach-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 3px 0 7px;
+    }
+
+    .ach-bar {
+      height: 7px;
+      background: #e6efe9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ach-bar > div {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .ach-card.unlocked .ach-bar > div {
+      background: #16a34a;
+    }
+
+    /* Settings */
+    .action-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 9px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn.danger {
+      background: var(--neg-bg);
+      border-color: #fca5a5;
+      color: var(--neg);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn .ico {
+      font-size: 1.2rem;
+      line-height: 1.1;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(20px);
+      background: #14261f;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <img src="./icon-192.png" alt="Ringneck" class="brand-icon" onerror="this.style.display='none'" />
+        <div>
+          <h1>Ringneck Pontvezető</h1>
+          <p>Napi szokáskövető &amp; statisztika</p>
+        </div>
+      </div>
+      <div class="score-pill">
+        <div class="val" id="headerScore">0 pt</div>
+        <div class="lbl" id="headerSub">Mai mérleg</div>
+      </div>
+    </div>
+
+    <div class="date-bar" id="dateBar">
+      <button class="date-btn" id="prevDayBtn" aria-label="Előző nap">‹</button>
+      <div class="date-center" id="todayJumpBtn" title="Ugrás a mai napra">
+        <div class="day-rel" id="dateRel">Ma</div>
+        <div class="day-full" id="dateFull"></div>
+      </div>
+      <button class="date-btn" id="nextDayBtn" aria-label="Következő nap">›</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Daily View -->
+    <section id="view-daily" class="view active">
+      <div class="progress-card">
+        <div class="progress-head">
+          <strong>Napi cél haladás</strong>
+          <span id="progressLabel">Még nincs rögzített adat ezen a napon</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- 1. Morning routine -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">⏰ 1. Reggeli indulás</h2>
+            <p class="card-desc">Ébresztő után 15 percen belül felöltözve elhagyni az ágyat</p>
+          </div>
+          <span class="pts-badge" id="badge-morning">0 pt</span>
+        </div>
+        <div class="btn-row">
+          <button class="opt-btn" id="morning-yes" onclick="setMorning(true)">✓ Megvolt (+5)</button>
+          <button class="opt-btn" id="morning-no" onclick="setMorning(false)">✕ Nem sikerült (-5)</button>
+        </div>
+      </div>
+
+      <!-- 2. Self-care -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🫧 2. Öngondozás</h2>
+            <p class="card-desc">Fürdés, arcápolás és a napi higiéniai rutin</p>
+          </div>
+          <span class="pts-badge" id="badge-selfcare">0 pt</span>
+        </div>
+        <div class="btn-row">
+          <button class="opt-btn" id="selfcare-yes" onclick="setSelfCare(true)">✓ Megvolt (+3)</button>
+          <button class="opt-btn" id="selfcare-no" onclick="setSelfCare(false)">✕ Elmaradt (-3)</button>
+        </div>
+      </div>
+
+      <!-- 3. Water intake -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">💧 3. Vízivás</h2>
+            <p class="card-desc">Összesített napi folyadékbevitel</p>
+          </div>
+          <span class="pts-badge" id="badge-water">0 pt</span>
+        </div>
+        <div class="btn-grid-2x2">
+          <button class="opt-btn" id="water-2plus" onclick="setWater('2plus')">2+ liter (+2)</button>
+          <button class="opt-btn" id="water-15to2" onclick="setWater('15to2')">1,5–2 liter (+1)</button>
+          <button class="opt-btn" id="water-1to15" onclick="setWater('1to15')">1–1,5 liter (-1)</button>
+          <button class="opt-btn" id="water-under1" onclick="setWater('under1')">&lt; 1 liter (-2)</button>
+        </div>
+      </div>
+
+      <!-- 4. Study -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📚 4. Tanulás</h2>
+            <p class="card-desc">Cél teljesítve +3 pt · hiányzó óra -1 pt · túllépett plusz óra +1 pt</p>
+          </div>
+          <span class="pts-badge" id="badge-study">0 pt</span>
+        </div>
+        <div class="study-meta">
+          <span id="studyDayType">Hétköznap</span>
+          <span class="tag" id="studyTargetLabel">Cél: 3 óra (+3 pt)</span>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="changeStudy(-1)" aria-label="Csökkentés">−</button>
+          <div class="step-display">
+            <div class="hours" id="studyHoursDisplay">–</div>
+            <div class="sub" id="studySubDisplay">Koppints a rögzítéshez</div>
+          </div>
+          <button class="step-btn" onclick="changeStudy(1)" aria-label="Növelés">+</button>
+        </div>
+        <div class="study-chips" id="studyChips"></div>
+      </div>
+
+      <!-- 5. Productive activity -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🌿 5. Szeretett produktív tevékenység</h2>
+            <p class="card-desc" id="prodDesc">Meglévő tanulás mellett +2 pt, tanulási cél nélkül -1 pt</p>
+          </div>
+          <span class="pts-badge" id="badge-prod">0 pt</span>
+        </div>
+        <div class="btn-row">
+          <button class="opt-btn" id="prod-yes" onclick="setProd(true)">✓ Elvégezve</button>
+          <button class="opt-btn" id="prod-no" onclick="setProd(false)">Nem volt (0)</button>
+        </div>
+      </div>
+
+      <!-- 6. Brainrot -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📱 6. Brainrot</h2>
+            <p class="card-desc" id="brainrotDesc">Ha nincs meg a napi tanulási cél: -3 pt (cél teljesítve: 0 pt)</p>
+          </div>
+          <span class="pts-badge" id="badge-brainrot">0 pt</span>
+        </div>
+        <div class="btn-row">
+          <button class="opt-btn" id="brainrot-no" onclick="setBrainrot(false)">✓ Tiszta nap (0)</button>
+          <button class="opt-btn" id="brainrot-yes" onclick="setBrainrot(true)">Volt brainrot</button>
+        </div>
+      </div>
+
+      <!-- 7. Pee holding (per occurrence: -2 pt) -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🚽 7. Pisitartogatás</h2>
+            <p class="card-desc">Minden egyes alkalom -2 büntetőpont</p>
+          </div>
+          <span class="pts-badge" id="badge-pee">0 pt</span>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" onclick="changePee(-1)" aria-label="Csökkentés">−</button>
+          <div class="step-display" id="peeDisplayBox">
+            <div class="hours" id="peeCountDisplay">–</div>
+            <div class="sub" id="peeSubDisplay">Koppints a rögzítéshez</div>
+          </div>
+          <button class="step-btn neg-btn" onclick="changePee(1)" aria-label="Növelés">+</button>
+        </div>
+        <div class="study-chips" id="peeChips"></div>
+      </div>
+    </section>
+
+    <!-- Stats View -->
+    <section id="view-stats" class="view">
+      <div class="seg-control">
+        <button class="seg-btn active" id="range-7" onclick="setRange(7)">7 nap</button>
+        <button class="seg-btn" id="range-14" onclick="setRange(14)">14 nap</button>
+        <button class="seg-btn" id="range-30" onclick="setRange(30)">30 nap</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-lbl">Összpontszám (időszak)</div>
+          <div class="k-val" id="kpiTotal">0 pt</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Napi átlag</div>
+          <div class="k-val" id="kpiAvg">0 pt</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Aktív streak (pozitív)</div>
+          <div class="k-val" id="kpiStreak">0 nap</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Legjobb nap</div>
+          <div class="k-val" id="kpiBest">–</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px">
+          <div>
+            <h2 class="card-title">📊 Napi pontszámok</h2>
+            <p class="card-desc">Zöld: pozitív · Piros: negatív egyenleg (0-s tengellyel)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="dailyChartBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:6px">
+          <div>
+            <h2 class="card-title">📅 Heti összesítő (utolsó 5 hét)</h2>
+            <p class="card-desc">Heti pontösszegek alakulása (alap cél: 105 pt/hét)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="weeklyChartBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="margin-bottom:4px">
+          <div>
+            <h2 class="card-title">🔍 Kategória bontás</h2>
+            <p class="card-desc">Összesített pontok a kiválasztott időszakban</p>
+          </div>
+        </div>
+        <div id="categoryBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- Achievements View -->
+    <section id="view-achievements" class="view">
+      <div class="progress-card">
+        <div class="progress-head">
+          <strong>Örvös sándorpapagáj kitüntetések</strong>
+          <span id="achSummary">0 / 8 feloldva</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="achSummaryFill"></div>
+        </div>
+      </div>
+      <div id="achList"></div>
+    </section>
+
+    <!-- Settings View -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px">💾 Adatmentés &amp; Tesztelés</h2>
+        <button class="action-btn primary" onclick="exportJSON()">
+          <span>JSON biztonsági mentés letöltése</span>
+          <span>↓</span>
+        </button>
+        <button class="action-btn" onclick="document.getElementById('importFile').click()">
+          <span>JSON mentés visszatöltése</span>
+          <span>↑</span>
+        </button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
+        <button class="action-btn" onclick="loadDemoData()">
+          <span>14 napnyi mintaadat betöltése</span>
+          <span>🦜</span>
+        </button>
+        <button class="action-btn danger" onclick="clearAllData()">
+          <span>Összes adat törlése</span>
+          <span>🗑</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px">📋 Aktuális pontszabályok</h2>
+        <div class="cat-row"><span>Reggeli indulás (15 percen belül)</span><strong>+5 / -5 pt</strong></div>
+        <div class="cat-row"><span>Öngondozás (fürdés, arcápolás)</span><strong>+3 / -3 pt</strong></div>
+        <div class="cat-row"><span>Vízivás (&lt;1L / 1-1,5L / 1,5-2L / 2L+)</span><strong>-2 / -1 / +1 / +2</strong></div>
+        <div class="cat-row"><span>Tanulás (H–P: 3ó, Szo–V: 6ó)</span><strong>+3 pt (±1 / óra)</strong></div>
+        <div class="cat-row"><span>Produktív tevékenység</span><strong>+2 / -1 pt</strong></div>
+        <div class="cat-row"><span>Brainrot (tanulási cél nélkül)</span><strong>-3 pt</strong></div>
+        <div class="cat-row"><span>Pisitartogatás</span><strong>-2 pt / alkalom</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-daily" onclick="switchTab('daily')">
+      <span class="ico">✓</span><span>Napi</span>
+    </button>
+    <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+      <span class="ico">📊</span><span>Grafikon</span>
+    </button>
+    <button class="nav-btn" id="nav-achievements" onclick="switchTab('achievements')">
+      <span class="ico">🏆</span><span>Jelvények</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span>Beállítások</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ringneck_pontvezeto_data_v1';
+    let state = loadState();
+    let currentDate = todayISO();
+    let statsRange = 7;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return formatISO(d);
+    }
+
+    function formatISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(iso, delta) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + delta);
+      return formatISO(d);
+    }
+
+    function isWeekend(iso) {
+      const dow = parseISO(iso).getDay();
+      return dow === 0 || dow === 6;
+    }
+
+    function studyTargetForDate(iso) {
+      return isWeekend(iso) ? 6 : 3;
+    }
+
+    function getDayData(iso) {
+      return state[iso] || {};
+    }
+
+    function ensureDay(iso) {
+      if (!state[iso]) state[iso] = {};
+      return state[iso];
+    }
+
+    // Normalize pee count with backward compatibility for legacy boolean entries
+    function getPeeCount(entry) {
+      if (!entry || entry.pee === undefined || entry.pee === null) return null;
+      if (typeof entry.pee === 'number') return entry.pee;
+      return entry.pee === true ? 1 : 0;
+    }
+
+    function hasAnyEntry(entry) {
+      if (!entry) return false;
+      return (
+        entry.morning !== undefined ||
+        entry.selfcare !== undefined ||
+        entry.water !== undefined ||
+        entry.studyHours !== undefined ||
+        entry.prod !== undefined ||
+        entry.brainrot !== undefined ||
+        entry.pee !== undefined
+      );
+    }
+
+    // Core scoring logic
+    function computeDayScores(iso, entry) {
+      const e = entry || {};
+      const target = studyTargetForDate(iso);
+
+      const morning = e.morning === true ? 5 : e.morning === false ? -5 : 0;
+      const selfcare = e.selfcare === true ? 3 : e.selfcare === false ? -3 : 0;
+
+      let water = 0;
+      if (e.water === '2plus') water = 2;
+      else if (e.water === '15to2') water = 1;
+      else if (e.water === '1to15') water = -1;
+      else if (e.water === 'under1') water = -2;
+
+      let study = 0;
+      const studyLogged = e.studyHours !== undefined && e.studyHours !== null;
+      const studyMet = studyLogged && e.studyHours >= target;
+      if (studyLogged) {
+        // Target met => +3; each missing hour => -1; each extra hour above target => +1
+        study = 3 + (e.studyHours - target);
+      }
+
+      let prod = 0;
+      if (e.prod === true) {
+        prod = studyMet ? 2 : -1;
+      }
+
+      let brainrot = 0;
+      if (e.brainrot === true && !studyMet) {
+        brainrot = -3;
+      }
+
+      // Pee holding: -2 points per occurrence
+      const peeCount = getPeeCount(e);
+      const peeLogged = peeCount !== null;
+      const pee = peeLogged ? peeCount * -2 : 0;
+
+      const total = morning + selfcare + water + study + prod + brainrot + pee;
+      return { morning, selfcare, water, study, prod, brainrot, pee, peeCount, peeLogged, total, target, studyMet, studyLogged };
+    }
+
+    function fmtPts(n) {
+      return (n > 0 ? '+' : '') + n + ' pt';
+    }
+
+    function setBadge(id, val, active) {
+      const el = document.getElementById(id);
+      el.textContent = fmtPts(val);
+      el.className = 'pts-badge';
+      if (active && val > 0) el.classList.add('pos');
+      else if (active && val < 0) el.classList.add('neg');
+    }
+
+    // Actions
+    function setMorning(v) {
+      const d = ensureDay(currentDate);
+      d.morning = d.morning === v ? undefined : v;
+      saveState();
+      renderDaily();
+    }
+
+    function setSelfCare(v) {
+      const d = ensureDay(currentDate);
+      d.selfcare = d.selfcare === v ? undefined : v;
+      saveState();
+      renderDaily();
+    }
+
+    function setWater(v) {
+      const d = ensureDay(currentDate);
+      d.water = d.water === v ? undefined : v;
+      saveState();
+      renderDaily();
+    }
+
+    function changeStudy(delta) {
+      const d = ensureDay(currentDate);
+      if (d.studyHours === undefined) {
+        d.studyHours = delta > 0 ? 1 : 0;
+      } else {
+        d.studyHours = Math.max(0, Math.min(16, d.studyHours + delta));
+      }
+      saveState();
+      renderDaily();
+    }
+
+    function setStudyHours(h) {
+      const d = ensureDay(currentDate);
+      d.studyHours = h;
+      saveState();
+      renderDaily();
+    }
+
+    function setProd(v) {
+      const d = ensureDay(currentDate);
+      d.prod = d.prod === v ? undefined : v;
+      saveState();
+      renderDaily();
+    }
+
+    function setBrainrot(v) {
+      const d = ensureDay(currentDate);
+      d.brainrot = d.brainrot === v ? undefined : v;
+      saveState();
+      renderDaily();
+    }
+
+    function changePee(delta) {
+      const d = ensureDay(currentDate);
+      const cur = getPeeCount(d);
+      if (cur === null) {
+        d.pee = delta > 0 ? 1 : 0;
+      } else {
+        d.pee = Math.max(0, Math.min(20, cur + delta));
+      }
+      saveState();
+      renderDaily();
+    }
+
+    function setPeeCount(n) {
+      const d = ensureDay(currentDate);
+      d.pee = n;
+      saveState();
+      renderDaily();
+    }
+
+    // Date navigation
+    document.getElementById('prevDayBtn').onclick = () => {
+      currentDate = addDays(currentDate, -1);
+      renderDaily();
+    };
+    document.getElementById('nextDayBtn').onclick = () => {
+      if (currentDate < todayISO()) {
+        currentDate = addDays(currentDate, 1);
+        renderDaily();
+      }
+    };
+    document.getElementById('todayJumpBtn').onclick = () => {
+      currentDate = todayISO();
+      renderDaily();
+    };
+
+    function formatHuDate(iso) {
+      const d = parseISO(iso);
+      const days = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
+      const months = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+      return `${d.getFullYear()}. ${months[d.getMonth()]} ${d.getDate()}. (${days[d.getDay()]})`;
+    }
+
+    function renderDaily() {
+      const today = todayISO();
+      const yest = addDays(today, -1);
+      document.getElementById('dateRel').textContent =
+        currentDate === today ? 'Ma' : currentDate === yest ? 'Tegnap' : currentDate;
+      document.getElementById('dateFull').textContent = formatHuDate(currentDate);
+      document.getElementById('nextDayBtn').disabled = currentDate >= today;
+
+      const entry = getDayData(currentDate);
+      const sc = computeDayScores(currentDate, entry);
+      const logged = hasAnyEntry(entry);
+
+      document.getElementById('headerScore').textContent = fmtPts(sc.total);
+      document.getElementById('headerSub').textContent = currentDate === today ? 'Mai mérleg' : 'Napi mérleg';
+
+      // Progress bar (base target 15 pt, bonus above 15 pt)
+      const fill = document.getElementById('progressFill');
+      const lbl = document.getElementById('progressLabel');
+      fill.className = 'progress-fill';
+      if (!logged) {
+        fill.style.width = '0%';
+        lbl.textContent = 'Még nincs rögzített adat ezen a napon';
+      } else if (sc.total < 0) {
+        fill.classList.add('neg');
+        fill.style.width = Math.min(100, Math.abs(sc.total) * 7) + '%';
+        lbl.textContent = `${fmtPts(sc.total)} (negatív mérleg)`;
+      } else if (sc.total > 15) {
+        fill.classList.add('bonus');
+        fill.style.width = '100%';
+        lbl.textContent = `${fmtPts(sc.total)} · Túlóra bónusz (+${sc.total - 15} pt)!`;
+      } else {
+        fill.style.width = Math.round((sc.total / 15) * 100) + '%';
+        lbl.textContent = `${sc.total} / 15 alap pont (${Math.round((sc.total / 15) * 100)}%)`;
+      }
+
+      // 1. Morning
+      setBadge('badge-morning', sc.morning, entry.morning !== undefined);
+      document.getElementById('morning-yes').className = 'opt-btn' + (entry.morning === true ? ' active-pos' : '');
+      document.getElementById('morning-no').className = 'opt-btn' + (entry.morning === false ? ' active-neg' : '');
+
+      // 2. Selfcare
+      setBadge('badge-selfcare', sc.selfcare, entry.selfcare !== undefined);
+      document.getElementById('selfcare-yes').className = 'opt-btn' + (entry.selfcare === true ? ' active-pos' : '');
+      document.getElementById('selfcare-no').className = 'opt-btn' + (entry.selfcare === false ? ' active-neg' : '');
+
+      // 3. Water
+      setBadge('badge-water', sc.water, entry.water !== undefined);
+      ['2plus', '15to2', '1to15', 'under1'].forEach((k) => {
+        const btn = document.getElementById('water-' + k);
+        const isPos = k === '2plus' || k === '15to2';
+        btn.className = 'opt-btn' + (entry.water === k ? (isPos ? ' active-pos' : ' active-neg') : '');
+      });
+
+      // 4. Study
+      const wknd = isWeekend(currentDate);
+      document.getElementById('studyDayType').textContent = wknd ? 'Hétvége' : 'Hétköznap';
+      document.getElementById('studyTargetLabel').textContent = `Cél: ${sc.target} óra (+3 pt)`;
+      setBadge('badge-study', sc.study, sc.studyLogged);
+
+      if (!sc.studyLogged) {
+        document.getElementById('studyHoursDisplay').textContent = '–';
+        document.getElementById('studySubDisplay').textContent = 'Koppints a + / − gombra vagy válassz lent';
+      } else {
+        document.getElementById('studyHoursDisplay').textContent = `${entry.studyHours} óra`;
+        const diff = entry.studyHours - sc.target;
+        if (diff > 0) {
+          document.getElementById('studySubDisplay').textContent = `Cél túllépve (+${diff} óra bónusz!)`;
+        } else if (diff === 0) {
+          document.getElementById('studySubDisplay').textContent = 'Napi tanulási cél teljesítve ✓';
+        } else {
+          document.getElementById('studySubDisplay').textContent = `Még ${Math.abs(diff)} óra hiányzik a célhoz`;
+        }
+      }
+
+      const presets = wknd ? [0, 3, 6, 7, 8, 9] : [0, 2, 3, 4, 5, 6];
+      const chipsEl = document.getElementById('studyChips');
+      chipsEl.innerHTML = presets
+        .map(
+          (h) =>
+            `<button class="chip ${entry.studyHours === h ? 'active' : ''}" onclick="setStudyHours(${h})">${h} óra</button>`
+        )
+        .join('');
+
+      // 5. Productive
+      setBadge('badge-prod', sc.prod, entry.prod !== undefined);
+      document.getElementById('prod-yes').textContent = sc.studyMet ? '✓ Elvégezve (+2)' : '✓ Elvégezve (-1)';
+      document.getElementById('prod-yes').className =
+        'opt-btn' + (entry.prod === true ? (sc.studyMet ? ' active-pos' : ' active-neg') : '');
+      document.getElementById('prod-no').className =
+        'opt-btn' + (entry.prod === false ? ' active-neutral' : '');
+
+      // 6. Brainrot
+      setBadge('badge-brainrot', sc.brainrot, entry.brainrot !== undefined);
+      document.getElementById('brainrot-yes').textContent = sc.studyMet ? 'Volt (0 pt, cél kész)' : 'Volt (-3 pt)';
+      document.getElementById('brainrot-no').className =
+        'opt-btn' + (entry.brainrot === false ? ' active-pos' : '');
+      document.getElementById('brainrot-yes').className =
+        'opt-btn' + (entry.brainrot === true ? (sc.studyMet ? ' active-neutral' : ' active-neg') : '');
+
+      // 7. Pee holding (-2 pt per occurrence)
+      setBadge('badge-pee', sc.pee, sc.peeLogged);
+      const peeBox = document.getElementById('peeDisplayBox');
+      peeBox.className = 'step-display';
+      if (!sc.peeLogged) {
+        document.getElementById('peeCountDisplay').textContent = '–';
+        document.getElementById('peeSubDisplay').textContent = 'Koppints a + / − gombra vagy válassz lent';
+      } else if (sc.peeCount === 0) {
+        peeBox.classList.add('pos-state');
+        document.getElementById('peeCountDisplay').textContent = '0 alkalom';
+        document.getElementById('peeSubDisplay').textContent = 'Tiszta nap, nincs levonás ✓';
+      } else {
+        peeBox.classList.add('neg-state');
+        document.getElementById('peeCountDisplay').textContent = `${sc.peeCount} alkalom`;
+        document.getElementById('peeSubDisplay').textContent = `${sc.peeCount} × (-2 pt) = ${sc.pee} pt`;
+      }
+
+      const peePresets = [0, 1, 2, 3, 4];
+      document.getElementById('peeChips').innerHTML = peePresets
+        .map((n) => {
+          const isAct = sc.peeLogged && sc.peeCount === n;
+          const cls = isAct ? (n === 0 ? 'chip active' : 'chip active-neg') : 'chip';
+          const txt = n === 0 ? '✓ 0 (nem volt)' : `${n}× (${n * -2} pt)`;
+          return `<button class="${cls}" onclick="setPeeCount(${n})">${txt}</button>`;
+        })
+        .join('');
+    }
+
+    // Stats & Charts
+    function setRange(days) {
+      statsRange = days;
+      [7, 14, 30].forEach((r) => {
+        document.getElementById('range-' + r).classList.toggle('active', r === days);
+      });
+      renderStats();
+    }
+
+    function getPositiveStreak() {
+      let streak = 0;
+      let d = todayISO();
+      // If today has no entry yet, start checking from yesterday
+      if (!hasAnyEntry(state[d])) {
+        d = addDays(d, -1);
+      }
+      while (hasAnyEntry(state[d]) && computeDayScores(d, state[d]).total > 0) {
+        streak++;
+        d = addDays(d, -1);
+      }
+      return streak;
+    }
+
+    function renderStats() {
+      const today = todayISO();
+      const days = [];
+      for (let i = statsRange - 1; i >= 0; i--) {
+        const iso = addDays(today, -i);
+        const entry = state[iso];
+        const logged = hasAnyEntry(entry);
+        const sc = computeDayScores(iso, entry);
+        days.push({ iso, logged, sc });
+      }
+
+      const loggedDays = days.filter((x) => x.logged);
+      const total = loggedDays.reduce((s, x) => s + x.sc.total, 0);
+      const avg = loggedDays.length ? (total / loggedDays.length).toFixed(1) : '0.0';
+      const best = loggedDays.length ? Math.max(...loggedDays.map((x) => x.sc.total)) : null;
+
+      document.getElementById('kpiTotal').textContent = fmtPts(total);
+      document.getElementById('kpiAvg').textContent = (Number(avg) > 0 ? '+' : '') + avg + ' pt';
+      document.getElementById('kpiStreak').textContent = getPositiveStreak() + ' nap';
+      document.getElementById('kpiBest').textContent = best !== null ? fmtPts(best) : '–';
+
+      // Daily Bar Chart (SVG)
+      const maxPos = Math.max(15, ...days.map((x) => (x.logged ? x.sc.total : 0)));
+      const maxNeg = Math.max(8, ...days.map((x) => (x.logged && x.sc.total < 0 ? Math.abs(x.sc.total) : 0)));
+      const span = maxPos + maxNeg;
+      const chartH = 165;
+      const topPad = 18;
+      const botPad = 24;
+      const plotH = chartH - topPad - botPad;
+      const zeroY = topPad + (maxPos / span) * plotH;
+      const barW = statsRange <= 7 ? 30 : statsRange <= 14 ? 18 : 11;
+      const gap = statsRange <= 7 ? 14 : statsRange <= 14 ? 8 : 5;
+      const svgW = Math.max(300, days.length * (barW + gap) + 20);
+
+      let barsSvg = `<line x1="6" y1="${zeroY.toFixed(1)}" x2="${svgW - 6}" y2="${zeroY.toFixed(1)}" stroke="#b8cbc1" stroke-width="1.2" stroke-dasharray="3,3" />`;
+      days.forEach((d, idx) => {
+        const x = 10 + idx * (barW + gap);
+        const val = d.logged ? d.sc.total : 0;
+        const h = (Math.abs(val) / span) * plotH;
+        const y = val >= 0 ? zeroY - h : zeroY;
+        const color = !d.logged ? '#e2ebe6' : val >= 0 ? '#15803d' : '#dc2626';
+        const showLabel = statsRange <= 14 || idx % 4 === 0 || idx === days.length - 1;
+        const dayNum = d.iso.slice(8, 10);
+
+        if (d.logged) {
+          barsSvg += `<rect x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${Math.max(2, h).toFixed(1)}" rx="4" fill="${color}" />`;
+          if (statsRange <= 14) {
+            const ty = val >= 0 ? y - 4 : y + h + 11;
+            barsSvg += `<text x="${x + barW / 2}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${color}">${val > 0 ? '+' + val : val}</text>`;
+          }
+        } else {
+          barsSvg += `<rect x="${x}" y="${(zeroY - 2).toFixed(1)}" width="${barW}" height="4" rx="2" fill="#dce7e1" />`;
+        }
+        if (showLabel) {
+          barsSvg += `<text x="${x + barW / 2}" y="${chartH - 5}" text-anchor="middle" font-size="9.5" fill="#5f746b">${dayNum}.</text>`;
+        }
+      });
+
+      document.getElementById('dailyChartBox').innerHTML = `<svg width="${svgW}" height="${chartH}" viewBox="0 0 ${svgW} ${chartH}">${barsSvg}</svg>`;
+
+      // Weekly Summary Chart (last 5 weeks)
+      const weeks = [];
+      const nowD = parseISO(today);
+      const dayOfWeek = (nowD.getDay() + 6) % 7; // Mon=0..Sun=6
+      const thisMonday = addDays(today, -dayOfWeek);
+      for (let w = 4; w >= 0; w--) {
+        const start = addDays(thisMonday, -w * 7);
+        let sum = 0;
+        let count = 0;
+        for (let i = 0; i < 7; i++) {
+          const iso = addDays(start, i);
+          if (hasAnyEntry(state[iso])) {
+            sum += computeDayScores(iso, state[iso]).total;
+            count++;
+          }
+        }
+        weeks.push({ label: start.slice(5).replace('-', '.'), sum, count });
+      }
+
+      const wMax = Math.max(105, ...weeks.map((x) => Math.abs(x.sum)));
+      const wH = 145;
+      const wSvgW = 330;
+      const wZero = 112;
+      let wSvg = `<line x1="8" y1="${wZero}" x2="${wSvgW - 8}" y2="${wZero}" stroke="#b8cbc1" stroke-width="1.2" />`;
+      weeks.forEach((wk, i) => {
+        const bw = 42;
+        const x = 18 + i * 62;
+        const bh = Math.min(88, (Math.abs(wk.sum) / wMax) * 86);
+        const y = wk.sum >= 0 ? wZero - bh : wZero;
+        const col = wk.count === 0 ? '#dce7e1' : wk.sum >= 0 ? '#0f5c43' : '#dc2626';
+        wSvg += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(4, bh).toFixed(1)}" rx="6" fill="${col}" />`;
+        wSvg += `<text x="${x + bw / 2}" y="${(wk.sum >= 0 ? y - 5 : wZero - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${wk.count ? (wk.sum > 0 ? '+' + wk.sum : wk.sum) : '–'}</text>`;
+        wSvg += `<text x="${x + bw / 2}" y="${wH - 12}" text-anchor="middle" font-size="9.5" fill="#5f746b">${wk.label}</text>`;
+      });
+      document.getElementById('weeklyChartBox').innerHTML = `<svg width="100%" height="${wH}" viewBox="0 0 ${wSvgW} ${wH}">${wSvg}</svg>`;
+
+      // Category breakdown
+      const cats = [
+        { k: 'morning', name: '⏰ Reggeli indulás' },
+        { k: 'selfcare', name: '🫧 Öngondozás' },
+        { k: 'water', name: '💧 Vízivás' },
+        { k: 'study', name: '📚 Tanulás' },
+        { k: 'prod', name: '🌿 Produktív tevékenység' },
+        { k: 'brainrot', name: '📱 Brainrot' },
+        { k: 'pee', name: '🚽 Pisitartogatás' }
+      ];
+      document.getElementById('categoryBreakdown').innerHTML = cats
+        .map((c) => {
+          const sum = loggedDays.reduce((s, x) => s + x.sc[c.k], 0);
+          const col = sum > 0 ? 'var(--pos)' : sum < 0 ? 'var(--neg)' : 'var(--muted)';
+          return `<div class="cat-row"><span>${c.name}</span><strong style="color:${col}">${fmtPts(sum)}</strong></div>`;
+        })
+        .join('');
+    }
+
+    // Achievements
+    function renderAchievements() {
+      const allKeys = Object.keys(state).filter((k) => hasAnyEntry(state[k])).sort();
+      const totalPts = allKeys.reduce((s, k) => s + computeDayScores(k, state[k]).total, 0);
+
+      let maxPosStreak = 0, curPos = 0;
+      let maxMorningStreak = 0, curMorn = 0;
+      let maxCleanBrainrot = 0, curClean = 0;
+      let bonusStudyDays = 0;
+
+      for (let i = 0; i < allKeys.length; i++) {
+        const k = allKeys[i];
+        const prev = i > 0 ? addDays(allKeys[i - 1], 1) === k : false;
+        const e = state[k];
+        const sc = computeDayScores(k, e);
+
+        if (sc.total > 0) curPos = prev ? curPos + 1 : 1; else curPos = 0;
+        maxPosStreak = Math.max(maxPosStreak, curPos);
+
+        if (e.morning === true) curMorn = prev ? curMorn + 1 : 1; else curMorn = 0;
+        maxMorningStreak = Math.max(maxMorningStreak, curMorn);
+
+        if (sc.brainrot === 0) curClean = prev ? curClean + 1 : 1; else curClean = 0;
+        maxCleanBrainrot = Math.max(maxCleanBrainrot, curClean);
+
+        if (sc.studyLogged && e.studyHours > sc.target) bonusStudyDays++;
+      }
+
+      const weekMap = {};
+      allKeys.forEach((k) => {
+        const d = parseISO(k);
+        const mon = addDays(k, -((d.getDay() + 6) % 7));
+        weekMap[mon] = (weekMap[mon] || 0) + computeDayScores(k, state[k]).total;
+      });
+      const bestWeek = Object.values(weekMap).length ? Math.max(...Object.values(weekMap)) : 0;
+
+      const list = [
+        { ico: '🦜', title: 'Első szárnycsapás', desc: 'Rögzítsd az első napodat', cur: allKeys.length, target: 1 },
+        { ico: '🌅', title: 'Hajnali tollászkodás', desc: '7 egymást követő nap +5 pontos reggeli indulás', cur: maxMorningStreak, target: 7 },
+        { ico: '🔥', title: '10 Day Streak', desc: '10 egymást követő nap pozitív mérleggel', cur: maxPosStreak, target: 10 },
+        { ico: '📚', title: 'Túlórás bagoly', desc: '5 napon lépd túl a napi tanulási célt (+1 pt/óra)', cur: bonusStudyDays, target: 5 },
+        { ico: '💯', title: '100 pontos klub', desc: 'Érj el összesen 100 kumulált pontot', cur: Math.max(0, totalPts), target: 100 },
+        { ico: '👑', title: '500 pontos mérföldkő', desc: 'Érj el összesen 500 kumulált pontot', cur: Math.max(0, totalPts), target: 500 },
+        { ico: '🌿', title: 'Tökéletes hét', desc: 'Gyűjts össze legalább 90 pontot egyetlen héten', cur: Math.max(0, bestWeek), target: 90 },
+        { ico: '🧠', title: 'Fegyelmezett elme', desc: '14 egymást követő nap 0 brainrot levonással', cur: maxCleanBrainrot, target: 14 }
+      ];
+
+      const unlockedCount = list.filter((a) => a.cur >= a.target).length;
+      document.getElementById('achSummary').textContent = `${unlockedCount} / ${list.length} feloldva`;
+      document.getElementById('achSummaryFill').style.width = `${Math.round((unlockedCount / list.length) * 100)}%`;
+
+      document.getElementById('achList').innerHTML = list
+        .map((a) => {
+          const ok = a.cur >= a.target;
+          const pct = Math.min(100, Math.round((a.cur / a.target) * 100));
+          return `
+            <div class="ach-card ${ok ? 'unlocked' : ''}">
+              <div class="ach-icon">${a.ico}</div>
+              <div class="ach-body">
+                <div class="ach-title">
+                  <span>${a.title}</span>
+                  <span style="font-size:0.76rem;color:${ok ? 'var(--pos)' : 'var(--muted)'}">${Math.min(a.cur, a.target)} / ${a.target}</span>
+                </div>
+                <div class="ach-desc">${a.desc}</div>
+                <div class="ach-bar"><div style="width:${pct}%"></div></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      ['daily', 'stats', 'achievements', 'settings'].forEach((t) => {
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('dateBar').style.display = tab === 'daily' ? 'flex' : 'none';
+      if (tab === 'daily') renderDaily();
+      if (tab === 'stats') renderStats();
+      if (tab === 'achievements') renderAchievements();
+    }
+
+    // Settings actions
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ringneck_mentes_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON mentés letöltve!');
+    }
+
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed === 'object' && parsed !== null) {
+            state = parsed;
+            saveState();
+            renderDaily();
+            showToast('Adatok sikeresen visszatöltve!');
+          }
+        } catch (e) {
+          showToast('Hibás JSON fájl!');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function loadDemoData() {
+      const today = todayISO();
+      const waters = ['2plus', '15to2', '2plus', '1to15', '2plus'];
+      for (let i = 1; i <= 14; i++) {
+        const iso = addDays(today, -i);
+        const target = studyTargetForDate(iso);
+        const goodDay = i % 5 !== 0;
+        state[iso] = {
+          morning: goodDay,
+          selfcare: i % 6 !== 0,
+          water: waters[i % waters.length],
+          studyHours: goodDay ? target + (i % 3 === 0 ? 2 : 0) : Math.max(0, target - 2),
+          prod: i % 2 === 0,
+          brainrot: !goodDay,
+          pee: i === 10 ? 2 : 0
+        };
+      }
+      saveState();
+      renderDaily();
+      showToast('14 napnyi mintaadat betöltve!');
+    }
+
+    function clearAllData() {
+      if (confirm('Biztosan törlöd az összes elmentett napot?')) {
+        state = {};
+        saveState();
+        renderDaily();
+        showToast('Minden adat törölve.');
+      }
+    }
+
+    // Register Service Worker for Android PWA installability & offline support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderDaily();
+  </script>
+</body>
+</html>
