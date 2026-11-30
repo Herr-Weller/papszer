@@ -12,6 +12,44 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- =====================================================================
+       ADVENT CALENDAR - DAILY SURPRISES (EDIT HERE DAILY)
+       Update the "title" and "text" fields for the given day, then commit.
+       Optional link fields: link: "https://...", linkText: "Open"
+       ===================================================================== -->
+  <script>
+    const ADVENT_YEAR = 2026;
+    const ADVENT_THRESHOLD = 10; // Minimum daily points required to unlock a door
+
+    const ADVENT_SURPRISES = {
+      1:  { emoji: "🎄", title: "1. nap – Advent indul!", text: "Íme az adventi kalendárium, és egy kis jókedv az induláshoz!", link: "https://www.youtube.com/watch?v=ekr2nIex040", linkText: "Jókedv indítása 🎵" },
+      2:  { emoji: "☕", title: "2. nap", text: "Hamarosan érkezik a 2. napi meglepetés..." },
+      3:  { emoji: "🍪", title: "3. nap", text: "Hamarosan érkezik a 3. napi meglepetés..." },
+      4:  { emoji: "🦜", title: "4. nap", text: "Hamarosan érkezik a 4. napi meglepetés..." },
+      5:  { emoji: "✨", title: "5. nap", text: "Hamarosan érkezik az 5. napi meglepetés..." },
+      6:  { emoji: "🎅", title: "6. nap – Mikulás!", text: "Hamarosan érkezik a Mikulás meglepetés..." },
+      7:  { emoji: "🕯️", title: "7. nap", text: "Hamarosan érkezik a 7. napi meglepetés..." },
+      8:  { emoji: "❄️", title: "8. nap", text: "Hamarosan érkezik a 8. napi meglepetés..." },
+      9:  { emoji: "🎵", title: "9. nap", text: "Hamarosan érkezik a 9. napi meglepetés..." },
+      10: { emoji: "🧣", title: "10. nap", text: "Hamarosan érkezik a 10. napi meglepetés..." },
+      11: { emoji: "🍫", title: "11. nap", text: "Hamarosan érkezik a 11. napi meglepetés..." },
+      12: { emoji: "🌟", title: "12. nap", text: "Hamarosan érkezik a 12. napi meglepetés..." },
+      13: { emoji: "🎄", title: "13. nap", text: "Hamarosan érkezik a 13. napi meglepetés..." },
+      14: { emoji: "🧤", title: "14. nap", text: "Hamarosan érkezik a 14. napi meglepetés..." },
+      15: { emoji: "🍵", title: "15. nap", text: "Hamarosan érkezik a 15. napi meglepetés..." },
+      16: { emoji: "🎬", title: "16. nap", text: "Hamarosan érkezik a 16. napi meglepetés..." },
+      17: { emoji: "🛷", title: "17. nap", text: "Hamarosan érkezik a 17. napi meglepetés..." },
+      18: { emoji: "🔔", title: "18. nap", text: "Hamarosan érkezik a 18. napi meglepetés..." },
+      19: { emoji: "🍰", title: "19. nap", text: "Hamarosan érkezik a 19. napi meglepetés..." },
+      20: { emoji: "🕯️", title: "20. nap", text: "Hamarosan érkezik a 20. napi meglepetés..." },
+      21: { emoji: "⛄", title: "21. nap", text: "Hamarosan érkezik a 21. napi meglepetés..." },
+      22: { emoji: "🎀", title: "22. nap", text: "Hamarosan érkezik a 22. napi meglepetés..." },
+      23: { emoji: "🥂", title: "23. nap", text: "Hamarosan érkezik a 23. napi meglepetés..." },
+      24: { emoji: "🌟", title: "24. nap – Szenteste!", text: "Boldog karácsonyt! Ide jön a nagy meglepetés!" }
+    };
+  </script>
+
   <style>
     :root {
       --bg: #f2f6f3;
@@ -444,6 +482,177 @@
       color: #fff;
     }
 
+    /* Advent Calendar */
+    .advent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .door {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .door:active {
+      transform: scale(0.95);
+    }
+
+    .door .d-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .door .d-ico {
+      font-size: 1.2rem;
+      line-height: 1.1;
+    }
+
+    .door .d-sub {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .door.future {
+      background: #edf2ef;
+      border-color: #dce7e1;
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .door.pending {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .door.pending .d-sub {
+      color: #b45309;
+    }
+
+    .door.ready {
+      background: linear-gradient(145deg, #0f5c43 0%, #15803d 100%);
+      border-color: #f59e0b;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(15, 92, 67, 0.28);
+      animation: doorPulse 2s infinite;
+    }
+
+    .door.ready .d-sub {
+      color: #fde68a;
+    }
+
+    .door.opened {
+      background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+      border-color: #86efac;
+    }
+
+    .door.opened .d-sub {
+      color: var(--pos);
+    }
+
+    @keyframes doorPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 32, 24, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      border: 2px solid #86efac;
+    }
+
+    .modal-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .modal-date {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-text {
+      margin: 0 0 16px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #2c4038;
+      white-space: pre-line;
+      user-select: text;
+    }
+
+    .modal-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+
+    .modal-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 13px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Stats & Charts */
     .seg-control {
       display: grid;
@@ -619,7 +828,7 @@
       color: var(--neg);
     }
 
-    /* Bottom Navigation */
+    /* Bottom Navigation (5 tabs) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -629,8 +838,8 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 50;
     }
 
@@ -642,7 +851,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 650;
       cursor: pointer;
       padding: 4px 0;
@@ -653,7 +862,7 @@
     }
 
     .nav-btn .ico {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       line-height: 1.1;
     }
 
@@ -671,8 +880,11 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
-      z-index: 100;
+      z-index: 250;
       white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast.show {
@@ -843,6 +1055,23 @@
       </div>
     </section>
 
+    <!-- Advent View -->
+    <section id="view-advent" class="view">
+      <div class="progress-card">
+        <div class="progress-head">
+          <strong>🎄 Adventi kalendárium</strong>
+          <span id="adventSummary">0 / 24 kinyitva</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill bonus" id="adventSummaryFill"></div>
+        </div>
+        <p class="card-desc" style="margin-top:8px">
+          Minden decemberi nap végére érj el legalább <strong>10 pontot</strong>, és kinyílik az aznapi meglepetés!
+        </p>
+      </div>
+      <div class="advent-grid" id="adventGrid"></div>
+    </section>
+
     <!-- Stats View -->
     <section id="view-stats" class="view">
       <div class="seg-control">
@@ -947,13 +1176,29 @@
         <div class="cat-row"><span>Produktív tevékenység</span><strong>+2 / -1 pt</strong></div>
         <div class="cat-row"><span>Brainrot (tanulási cél nélkül)</span><strong>-3 pt</strong></div>
         <div class="cat-row"><span>Pisitartogatás</span><strong>-2 pt / alkalom</strong></div>
+        <div class="cat-row"><span>Adventi ablak nyitása (dec. 1–24.)</span><strong>min. 10 pt / nap</strong></div>
       </div>
     </section>
   </main>
 
+  <!-- Advent Surprise Modal -->
+  <div class="modal-backdrop" id="adventModal" onclick="if(event.target===this) closeAdventModal()">
+    <div class="modal-card">
+      <div class="modal-emoji" id="modalEmoji">🎁</div>
+      <div class="modal-date" id="modalDate">December 1.</div>
+      <h3 class="modal-title" id="modalTitle">Meglepetés</h3>
+      <p class="modal-text" id="modalText"></p>
+      <a class="modal-link" id="modalLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Megnyitás ↗</a>
+      <button class="modal-close" onclick="closeAdventModal()">Bezárás</button>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-daily" onclick="switchTab('daily')">
       <span class="ico">✓</span><span>Napi</span>
+    </button>
+    <button class="nav-btn" id="nav-advent" onclick="switchTab('advent')">
+      <span class="ico">🎄</span><span>Advent</span>
     </button>
     <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
       <span class="ico">📊</span><span>Grafikon</span>
@@ -970,16 +1215,18 @@
 
   <script>
     const STORAGE_KEY = 'ringneck_pontvezeto_data_v1';
-    let state = loadState();
+    const ADVENT_KEY = 'ringneck_advent_opened_v1';
+    let state = loadJSON(STORAGE_KEY, {});
+    let adventOpened = loadJSON(ADVENT_KEY, {});
     let currentDate = todayISO();
     let statsRange = 7;
 
-    function loadState() {
+    function loadJSON(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(key);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return {};
+      return fallback;
     }
 
     function saveState() {
@@ -988,9 +1235,14 @@
       } catch (e) {}
     }
 
+    function saveAdvent() {
+      try {
+        localStorage.setItem(ADVENT_KEY, JSON.stringify(adventOpened));
+      } catch (e) {}
+    }
+
     function todayISO() {
-      const d = new Date();
-      return formatISO(d);
+      return formatISO(new Date());
     }
 
     function formatISO(d) {
@@ -1102,7 +1354,7 @@
       else if (active && val < 0) el.classList.add('neg');
     }
 
-    // Actions
+    // Daily actions
     function setMorning(v) {
       const d = ensureDay(currentDate);
       d.morning = d.morning === v ? undefined : v;
@@ -1273,12 +1525,8 @@
       }
 
       const presets = wknd ? [0, 3, 6, 7, 8, 9] : [0, 2, 3, 4, 5, 6];
-      const chipsEl = document.getElementById('studyChips');
-      chipsEl.innerHTML = presets
-        .map(
-          (h) =>
-            `<button class="chip ${entry.studyHours === h ? 'active' : ''}" onclick="setStudyHours(${h})">${h} óra</button>`
-        )
+      document.getElementById('studyChips').innerHTML = presets
+        .map((h) => `<button class="chip ${entry.studyHours === h ? 'active' : ''}" onclick="setStudyHours(${h})">${h} óra</button>`)
         .join('');
 
       // 5. Productive
@@ -1314,8 +1562,7 @@
         document.getElementById('peeSubDisplay').textContent = `${sc.peeCount} × (-2 pt) = ${sc.pee} pt`;
       }
 
-      const peePresets = [0, 1, 2, 3, 4];
-      document.getElementById('peeChips').innerHTML = peePresets
+      document.getElementById('peeChips').innerHTML = [0, 1, 2, 3, 4]
         .map((n) => {
           const isAct = sc.peeLogged && sc.peeCount === n;
           const cls = isAct ? (n === 0 ? 'chip active' : 'chip active-neg') : 'chip';
@@ -1323,6 +1570,106 @@
           return `<button class="${cls}" onclick="setPeeCount(${n})">${txt}</button>`;
         })
         .join('');
+    }
+
+    // Advent Calendar Logic
+    function adventDateISO(day) {
+      return `${ADVENT_YEAR}-12-${String(day).padStart(2, '0')}`;
+    }
+
+    function renderAdvent() {
+      const today = todayISO();
+      let openedCount = 0;
+      let html = '';
+
+      for (let day = 1; day <= 24; day++) {
+        const iso = adventDateISO(day);
+        const isFuture = iso > today;
+        const sc = computeDayScores(iso, state[iso]);
+        const isUnlocked = !isFuture && sc.total >= ADVENT_THRESHOLD;
+        const isOpened = Boolean(adventOpened[day]);
+        const item = ADVENT_SURPRISES[day] || { emoji: '🎁', title: `${day}. nap`, text: '' };
+
+        if (isOpened) openedCount++;
+
+        let cls = 'door ';
+        let ico = '🔒';
+        let sub = 'Zárva';
+
+        if (isFuture) {
+          cls += 'future';
+          ico = '🔒';
+          sub = `dec. ${day}.`;
+        } else if (isOpened) {
+          cls += 'opened';
+          ico = item.emoji || '✨';
+          sub = 'Kinyitva';
+        } else if (isUnlocked) {
+          cls += 'ready';
+          ico = '🎁';
+          sub = 'Nyisd ki!';
+        } else {
+          cls += 'pending';
+          ico = '⏳';
+          sub = `${sc.total}/${ADVENT_THRESHOLD} pt`;
+        }
+
+        html += `
+          <button class="${cls}" onclick="handleDoorClick(${day})">
+            <span class="d-ico">${ico}</span>
+            <span class="d-num">${day}</span>
+            <span class="d-sub">${sub}</span>
+          </button>
+        `;
+      }
+
+      document.getElementById('adventGrid').innerHTML = html;
+      document.getElementById('adventSummary').textContent = `${openedCount} / 24 kinyitva`;
+      document.getElementById('adventSummaryFill').style.width = `${Math.round((openedCount / 24) * 100)}%`;
+    }
+
+    function handleDoorClick(day) {
+      const today = todayISO();
+      const iso = adventDateISO(day);
+
+      if (iso > today) {
+        showToast(`Még nem jött el december ${day}.!`);
+        return;
+      }
+
+      const sc = computeDayScores(iso, state[iso]);
+      if (sc.total < ADVENT_THRESHOLD && !adventOpened[day]) {
+        const missing = ADVENT_THRESHOLD - sc.total;
+        showToast(`Még ${missing} pont kell dec. ${day}.-én a nyitáshoz!`);
+        return;
+      }
+
+      if (!adventOpened[day]) {
+        adventOpened[day] = true;
+        saveAdvent();
+        renderAdvent();
+      }
+
+      const item = ADVENT_SURPRISES[day] || { emoji: '🎁', title: `${day}. nap`, text: 'Boldog adventet!' };
+      document.getElementById('modalEmoji').textContent = item.emoji || '🎁';
+      document.getElementById('modalDate').textContent = `December ${day}.`;
+      document.getElementById('modalTitle').textContent = item.title || `${day}. nap`;
+      document.getElementById('modalText').textContent = item.text || '';
+
+      const linkEl = document.getElementById('modalLink');
+      if (item.link) {
+        linkEl.href = item.link;
+        linkEl.textContent = item.linkText || 'Megnyitás ↗';
+        linkEl.style.display = 'inline-block';
+      } else {
+        linkEl.style.display = 'none';
+      }
+
+      document.getElementById('adventModal').classList.add('open');
+    }
+
+    function closeAdventModal() {
+      document.getElementById('adventModal').classList.remove('open');
     }
 
     // Stats & Charts
@@ -1537,12 +1884,13 @@
 
     // Navigation
     function switchTab(tab) {
-      ['daily', 'stats', 'achievements', 'settings'].forEach((t) => {
+      ['daily', 'advent', 'stats', 'achievements', 'settings'].forEach((t) => {
         document.getElementById('view-' + t).classList.toggle('active', t === tab);
         document.getElementById('nav-' + t).classList.toggle('active', t === tab);
       });
       document.getElementById('dateBar').style.display = tab === 'daily' ? 'flex' : 'none';
       if (tab === 'daily') renderDaily();
+      if (tab === 'advent') renderAdvent();
       if (tab === 'stats') renderStats();
       if (tab === 'achievements') renderAchievements();
     }
@@ -1552,7 +1900,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2400);
     }
 
     function exportJSON() {
@@ -1612,7 +1960,9 @@
     function clearAllData() {
       if (confirm('Biztosan törlöd az összes elmentett napot?')) {
         state = {};
+        adventOpened = {};
         saveState();
+        saveAdvent();
         renderDaily();
         showToast('Minden adat törölve.');
       }
